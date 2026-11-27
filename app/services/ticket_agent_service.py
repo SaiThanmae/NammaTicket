@@ -28,6 +28,7 @@ from app.services.fare_service import (
     FareBreakdown,
     build_disambiguation_options,
     calculate_fare,
+    get_active_route,
     get_all_stages,
     get_stage,
 )
@@ -119,13 +120,19 @@ async def _parse_with_gemini_4(
     model_id = MODEL_IDS["fast_workhorse"]
     boarding = get_stage(boarding_stage_id)
 
+    route_cfg = get_active_route()
+    shakti_rule = (
+        "Shakti / ladies free / Shakti pass means shakti_pass_count (free ₹0 govt-reimbursed ticket)."
+        if route_cfg.shakti_eligible
+        else "IMPORTANT: This is an AC Vayu Vajra bus where Shakti free pass is NOT eligible; count all adult passengers as adult_count."
+    )
     system_instruction = (
-        "You are NammaTicket, a voice ticketing parser for BMTC Route 500D (Silk Board -> Hebbal) "
+        f"You are NammaTicket, a voice ticketing parser for BMTC Route {route_cfg.route_code} ({route_cfg.title}) "
         "bus conductors in Bengaluru, India.\n"
         "Understand Kannada (ondu=1, erdu/eradu=2, mooru=3, naalku=4, nota=note/rupees, half=child), "
         "Hindi (ek=1, do=2, teen=3), Tamil, Telugu, and English code-mixed speech.\n"
-        "Shakti / ladies free / Shakti pass means shakti_pass_count (free ₹0 govt-reimbursed ticket).\n"
-        "If the passenger only says 'Marathahalli' without specifying Bridge vs Spice Garden, "
+        f"{shakti_rule}\n"
+        "If the passenger only says 'Marathahalli' on 500D without specifying Bridge vs Spice Garden, "
         "include both 'marathahalli_bridge' and 'spice_garden' in candidate_stage_ids.\n"
         "If no passengers are explicitly counted, default to adult_count=1 unless only Shakti pass was requested.\n"
         "Only pick stage_ids from the official list below:\n"
@@ -152,10 +159,10 @@ async def _parse_with_gemini_4(
     raw_text = (interaction.output_text or "").strip()
     parsed = ParsedTicketOrder.model_validate_json(raw_text)
 
-    # Ensure valid canonical stage_ids
+    # Ensure valid canonical stage_ids for the active route
     valid_ids = {s.stage_id for s in get_all_stages()}
     if parsed.destination_stage_id not in valid_ids:
-        parsed.destination_stage_id = "marathahalli_bridge"
+        parsed.destination_stage_id = route_cfg.default_destination_stage_id
     parsed.candidate_stage_ids = [
         sid for sid in parsed.candidate_stage_ids if sid in valid_ids
     ]

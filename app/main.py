@@ -11,6 +11,8 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 
+from app.api.routes.agent import router as agent_router
+from app.api.routes.audit import router as audit_router
 from app.api.routes.gemini import router as gemini_router
 from app.api.routes.health import router as health_router
 from app.api.routes.passes import router as passes_router
@@ -34,6 +36,8 @@ def create_app() -> FastAPI:
     application.include_router(tickets_router)
     application.include_router(voice_router)
     application.include_router(passes_router)
+    application.include_router(agent_router)
+    application.include_router(audit_router)
 
     @application.get("/app", include_in_schema=False)
     def serve_conductor_ui() -> FileResponse:

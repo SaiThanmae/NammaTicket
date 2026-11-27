@@ -90,7 +90,7 @@
           <h1 class="font-headline text-[16px] font-bold text-white truncate tracking-tight">NammaTicket</h1>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <div class="px-2 py-0.5 rounded bg-white/15 border border-white/20 font-mono text-[12px] font-bold text-white uppercase">R-335E</div>
+          <div id="topTripCode" class="px-2 py-0.5 rounded bg-white/15 border border-white/20 font-mono text-[12px] font-bold text-white uppercase">R-500D</div>
           <div class="w-8 h-8 rounded-full bg-white text-[#0056B3] flex items-center justify-center shadow-sm shrink-0">
             <span class="material-symbols-outlined text-[18px]">person</span>
           </div>
@@ -107,17 +107,22 @@
         <!-- SECTION 1: BMTC ROYAL BLUE ROUTE HEADER -->
         <section class="bg-[#0056B3] text-white rounded-2xl p-3.5 shadow-md flex flex-col gap-2.5">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="bg-white text-[#0056B3] font-headline text-[18px] font-extrabold px-2.5 py-1 rounded-lg shrink-0 tracking-tight shadow-sm">500D</span>
+            <button id="routeHeaderSwitchBtn" type="button" class="flex items-center gap-2.5 min-w-0 text-left active:opacity-80">
+              <span id="headerRouteCode" class="bg-white text-[#0056B3] font-headline text-[17px] font-extrabold px-2.5 py-1 rounded-lg shrink-0 tracking-tight shadow-sm">500D</span>
               <div class="flex flex-col min-w-0">
-                <span class="font-headline text-[16px] font-bold text-white truncate leading-tight">Silk Board → Hebbal</span>
-                <span class="text-[12px] text-blue-100 truncate">Outer Ring Road Express</span>
+                <span id="headerRouteTitle" class="font-headline text-[16px] font-bold text-white truncate leading-tight">Silk Board → Hebbal</span>
+                <span id="headerRouteSubtitle" class="text-[12px] text-blue-100 truncate">Outer Ring Road Express · Tap to Switch</span>
               </div>
-            </div>
+            </button>
             <button id="langToggleBtn" type="button" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/25 px-2.5 py-1 rounded-full shrink-0 transition-colors">
               <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span>
               <span id="langBadgeText" class="text-[10px] font-bold text-white uppercase tracking-wider">LIVE · EN-IN</span>
             </button>
+          </div>
+          <!-- Non-Shakti AC Vajra Notice (auto-shown on KIA-7A) -->
+          <div id="acTierBanner" class="hidden bg-amber-400/20 border border-amber-300/60 rounded-xl px-3 py-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-amber-100">
+            <span class="material-symbols-outlined text-[15px] text-amber-300">ac_unit</span>
+            <span>Vayu Vajra AC Bus · Karnataka Shakti Free Pass Not Applicable</span>
           </div>
 
           <div class="flex items-center justify-between bg-white/10 border border-white/15 rounded-xl px-3 py-2">
@@ -276,6 +281,58 @@
           </div>
         </section>
 
+        <!-- SECTION 3B: GEMINI 4 NEON TOOL-CALLING CONDUCTOR AGENT -->
+        <section class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 shadow-sm flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[#0056B3] text-[18px]">smart_toy</span>
+              <span class="text-[11px] font-bold text-[#0056B3] uppercase tracking-wider">Conductor Tool Agent</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 font-mono text-[10px] font-bold text-[#0056B3]">gemini-4-neon</span>
+          </div>
+
+          <form id="agentForm" class="flex gap-1.5">
+            <input
+              id="agentInput"
+              type="text"
+              placeholder="Ask agent: split ₹500, cash bag, next stop, Airport transfer..."
+              class="flex-1 text-[13px] rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 focus:border-[#0056B3] focus:ring-0"
+            />
+            <button id="agentSubmitBtn" type="submit" class="px-3.5 py-2 rounded-xl bg-[#003f87] hover:bg-[#0056B3] text-white text-[12px] font-bold uppercase shrink-0">
+              Ask
+            </button>
+          </form>
+
+          <!-- 1-Tap Agent Tool Demos -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <button type="button" data-agent="Split 500 rupees for 3 adults to Bellandur and 2 adults to KR Puram" class="agent-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#0056B3] shrink-0 hover:bg-blue-100">
+              Split ₹500 Group
+            </button>
+            <button type="button" data-agent="How much cash is in my pouch right now?" class="agent-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 shrink-0 hover:bg-emerald-100">
+              Cash Pouch?
+            </button>
+            <button type="button" data-agent="Passenger asks how to reach Kempegowda Airport from here" class="agent-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 shrink-0 hover:bg-amber-100">
+              Airport Transfer?
+            </button>
+            <button type="button" data-agent="Advance bus to next stop" class="agent-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[#131b2e] shrink-0 hover:bg-slate-200">
+              Next Stop
+            </button>
+          </div>
+
+          <!-- Live Agent Reply & Tool Trace Output -->
+          <div id="agentOutputBox" class="hidden bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-3 flex-col gap-2">
+            <div id="agentTraceChips" class="flex flex-wrap gap-1.5"></div>
+            <p id="agentReplyText" class="text-[13px] font-medium text-[#131b2e] leading-snug"></p>
+            <div id="agentSplitAction" class="hidden pt-1 flex flex-col gap-2">
+              <div id="agentSplitLegsList" class="flex flex-col gap-1.5"></div>
+              <button id="issueSplitPlanBtn" type="button" class="w-full h-11 rounded-xl bg-[#006c49] hover:bg-emerald-700 text-white font-bold text-[12px] uppercase flex items-center justify-center gap-1.5 shadow-sm">
+                <span class="material-symbols-outlined text-[18px]">print</span>
+                <span id="issueSplitPlanLabel">Issue All Split Tickets</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
         <!-- SECTION 4: COMPACT SHIFT PULSE STRIP -->
         <section class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 overflow-x-auto py-0.5 flex-1">
@@ -332,9 +389,12 @@
               <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
               <span id="posStatusText">Gemini Audio + 3.8 TTS Active</span>
             </span>
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2">
+              <button id="openLiveModalBtn" type="button" class="text-[#006c49] hover:underline uppercase text-[10px] font-bold">
+                Live/Trans
+              </button>
               <button id="openPassScanDockBtn" type="button" class="text-[#0056B3] hover:underline uppercase text-[10px] font-bold">
-                Pass Scan
+                Pass
               </button>
               <button id="muteCopilotBtn" type="button" class="text-emerald-700 hover:underline uppercase text-[10px] font-bold">
                 Voice: ON
@@ -347,20 +407,94 @@
         </section>
       </div>
 
-      <!-- VIEW 2: STAGES TAB -->
+      <!-- VIEW 2: STAGES TAB (Multi-Route Switcher + Live Vertical Bus Timeline) -->
       <div id="viewStages" class="hidden flex-col gap-3">
-        <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm">
-          <h2 class="font-headline text-[18px] font-bold text-[#131b2e]">BMTC 500D · Stage Roster</h2>
-          <p class="text-[12px] text-[#424752] mt-0.5">Tap any stop to set the bus Current Boarding Stage.</p>
-          <div id="stagesList" class="mt-3 flex flex-col gap-2"></div>
+        <!-- Route Switcher Card -->
+        <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 shadow-sm flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-[16px] font-bold text-[#131b2e]">Select Active BMTC Route</h2>
+            <span class="text-[10px] font-bold uppercase text-[#0056B3] bg-blue-50 px-2 py-0.5 rounded-full">Live Switch</span>
+          </div>
+          <div id="routeSwitcherPills" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Live Route Timeline Card -->
+        <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 id="stagesRouteHeading" class="font-headline text-[17px] font-bold text-[#131b2e]">BMTC 500D · Live Timeline</h2>
+              <p class="text-[12px] text-[#424752]">Tap any stop to set boarding stage, or advance bus.</p>
+            </div>
+            <button id="advanceNextStageBtn" type="button" class="h-10 px-3 rounded-xl bg-[#0056B3] hover:bg-[#003f87] text-white text-[11px] font-bold uppercase flex items-center gap-1 shrink-0 shadow-sm">
+              <span>Next Stop</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </button>
+          </div>
+          <div id="stagesList" class="mt-1 flex flex-col"></div>
         </div>
       </div>
 
-      <!-- VIEW 3: AUDIT TAB -->
+      <!-- VIEW 3: AUDIT TAB (Depot Handover + Shakti Govt Reimbursement + Ticket Ledger) -->
       <div id="viewAudit" class="hidden flex-col gap-3">
+        <!-- Depot Handover AI Reconciliation Card -->
+        <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-headline text-[17px] font-bold text-[#131b2e]">End-of-Shift Depot Handover</h2>
+              <p class="text-[11px] text-[#424752]">Cash deposit, UPI, void audit &amp; Karnataka Shakti reimbursement claim</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 font-mono text-[10px] font-bold text-[#0056B3] shrink-0">Neon + Dec-1</span>
+          </div>
+
+          <button id="generateHandoverBtn" type="button" class="w-full h-12 rounded-xl bg-[#0056B3] hover:bg-[#003f87] text-white font-headline text-[13px] font-bold uppercase tracking-wide flex items-center justify-center gap-1.5 shadow-sm">
+            <span class="material-symbols-outlined text-[19px]">assignment_turned_in</span>
+            <span id="handoverBtnLabel">Generate Depot Handover Report</span>
+          </button>
+
+          <!-- Live Generated Handover Report -->
+          <div id="handoverReportBox" class="hidden flex-col gap-2.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="handoverGateBadge" class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold uppercase">CLEAR FOR SIGN-OFF</span>
+              <span id="handoverTimeText" class="text-[10px] text-[#424752] font-mono"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-white border border-[#E2E8F0] rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-[#424752] uppercase">Cash to Deposit</div>
+                <div id="handoverCash" class="font-mono text-[20px] font-extrabold text-[#006c49] tabular-nums">₹0</div>
+              </div>
+              <div class="bg-white border border-[#E2E8F0] rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-[#424752] uppercase">Shakti Govt Claim</div>
+                <div id="handoverShaktiClaim" class="font-mono text-[20px] font-extrabold text-[#0056B3] tabular-nums">₹0</div>
+              </div>
+              <div class="bg-white border border-[#E2E8F0] rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-[#424752] uppercase">UPI Settled</div>
+                <div id="handoverUpi" class="font-mono text-[16px] font-bold text-[#131b2e] tabular-nums">₹0</div>
+              </div>
+              <div class="bg-white border border-[#E2E8F0] rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-[#424752] uppercase">Voids / Rate</div>
+                <div id="handoverVoids" class="font-mono text-[16px] font-bold text-[#131b2e] tabular-nums">0 (0%)</div>
+              </div>
+            </div>
+
+            <div class="bg-white border border-[#E2E8F0] rounded-xl p-3 space-y-2 text-[12px]">
+              <div>
+                <div class="text-[10px] font-bold text-[#0056B3] uppercase">Depot Cashier Brief (EN)</div>
+                <p id="handoverEnText" class="text-[#131b2e] mt-0.5 leading-snug"></p>
+              </div>
+              <div class="border-t border-[#E2E8F0] pt-2">
+                <div class="text-[10px] font-bold text-[#006c49] uppercase">ಡಿಪೋ ಸಾರಾಂಶ (ಕನ್ನಡ)</div>
+                <p id="handoverKnText" class="text-[#131b2e] mt-0.5 leading-snug font-medium"></p>
+              </div>
+              <ul id="handoverChecklist" class="border-t border-[#E2E8F0] pt-2 space-y-1 text-[11px] text-[#424752] list-disc pl-4"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shift Ticket Ledger -->
         <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm">
           <div class="flex items-center justify-between">
-            <h2 class="font-headline text-[18px] font-bold text-[#131b2e]">Shift Ticket Audit</h2>
+            <h2 class="font-headline text-[17px] font-bold text-[#131b2e]">Shift Ticket Ledger</h2>
             <span id="auditSummaryBadge" class="px-2.5 py-1 rounded-full bg-blue-50 text-[#0056B3] font-mono text-[11px] font-bold tabular-nums">42 Tickets</span>
           </div>
           <div id="auditTicketsList" class="mt-3 flex flex-col gap-2"></div>
@@ -496,7 +630,15 @@
 
     <!-- BMTC 82mm THERMAL TICKET RECEIPT MODAL -->
     <div id="receiptModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#131b2e]/55 backdrop-blur-sm px-4">
-      <div class="w-full max-w-[330px] flex flex-col gap-3">
+      <div class="w-full max-w-[340px] flex flex-col gap-2.5 max-h-[90dvh] overflow-y-auto">
+        <!-- Multi-Ticket Batch Switcher (shown when 2+ split tickets issued) -->
+        <div id="rcptBatchBar" class="hidden bg-white rounded-xl p-2.5 shadow-md border border-[#E2E8F0] flex flex-col gap-2">
+          <div class="flex items-center justify-between text-[11px] font-bold text-[#0056B3]">
+            <span id="rcptBatchTitle">SPLIT BATCH · 2 TICKETS</span>
+            <span id="rcptBatchTotal" class="font-mono text-[#006c49] tabular-nums">TOTAL ₹105</span>
+          </div>
+          <div id="rcptBatchTabs" class="flex gap-1.5 overflow-x-auto"></div>
+        </div>
         <!-- Thermal Paper Stub -->
         <div class="bg-[#FFFDF7] text-[#111827] rounded-xl shadow-2xl border border-slate-300 overflow-hidden font-mono relative">
           <!-- Top Sawtooth / Perforation Bar -->
@@ -662,6 +804,94 @@
       </div>
     </div>
 
+    <!-- HANDS-FREE GEMINI 3.8 LIVE + PASSENGER TRANSLATOR MODAL -->
+    <div id="liveTranslateModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#131b2e]/55 backdrop-blur-sm px-4">
+      <div class="w-full max-w-[360px] bg-white rounded-2xl p-4 shadow-2xl border border-[#E2E8F0] flex flex-col gap-3 max-h-[88dvh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-[#006c49] text-white font-mono text-[10px] font-bold uppercase">3.8 LIVE</span>
+            <h3 class="font-headline text-[16px] font-bold text-[#131b2e]">Live Voice &amp; Translator</h3>
+          </div>
+          <button id="closeLiveModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 bg-[#F4F7FB] p-1 rounded-xl border border-[#E2E8F0]">
+          <button id="tabLiveWsBtn" type="button" class="h-9 rounded-lg bg-[#0056B3] text-white text-[11px] font-bold uppercase">
+            Hands-Free Live
+          </button>
+          <button id="tabTranslateBtn" type="button" class="h-9 rounded-lg text-[#424752] text-[11px] font-bold uppercase hover:text-[#0056B3]">
+            Passenger Translate
+          </button>
+        </div>
+
+        <!-- PANEL A: HANDS-FREE GEMINI 3.8 LIVE WEBSOCKET -->
+        <div id="panelLiveWs" class="flex flex-col gap-2.5">
+          <div class="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span id="liveWsDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+              <span id="liveWsStatus" class="font-mono text-[11px] font-bold text-[#424752]">Disconnected · WS /api/voice/live</span>
+            </div>
+            <span class="text-[10px] font-mono text-[#0056B3] font-bold">16kHz PCM</span>
+          </div>
+
+          <button id="toggleLiveWsBtn" type="button" class="w-full h-12 rounded-xl bg-[#006c49] hover:bg-emerald-700 text-white font-headline text-[13px] font-bold uppercase flex items-center justify-center gap-2 shadow-sm">
+            <span id="liveWsIcon" class="material-symbols-outlined text-[20px]">record_voice_over</span>
+            <span id="liveWsBtnLabel">Start Hands-Free 3.8 Live</span>
+          </button>
+
+          <form id="liveWsTextForm" class="flex gap-1.5">
+            <input id="liveWsTextInput" type="text" placeholder="Or send live turn over WebSocket..." class="flex-1 text-[12px] rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2" />
+            <button type="submit" class="px-3 py-2 rounded-xl bg-[#0056B3] text-white text-[11px] font-bold uppercase">Send</button>
+          </form>
+
+          <div id="liveWsLog" class="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-2.5 h-36 overflow-y-auto text-[12px] space-y-1.5">
+            <div class="text-[#424752] italic">Connect to stream continuous two-way voice with Gemini 3.8 Live (supports interruptions).</div>
+          </div>
+        </div>
+
+        <!-- PANEL B: PASSENGER MULTILINGUAL TRANSLATOR -->
+        <div id="panelTranslate" class="hidden flex-col gap-2.5">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <span class="text-[10px] font-bold text-[#424752] uppercase shrink-0">Speak In:</span>
+            <button type="button" data-tlang="Hindi" class="tlang-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#0056B3] text-white shrink-0">Hindi</button>
+            <button type="button" data-tlang="Kannada" class="tlang-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F4F7FB] border border-[#E2E8F0] text-[#131b2e] shrink-0">Kannada</button>
+            <button type="button" data-tlang="Tamil" class="tlang-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F4F7FB] border border-[#E2E8F0] text-[#131b2e] shrink-0">Tamil</button>
+            <button type="button" data-tlang="Telugu" class="tlang-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F4F7FB] border border-[#E2E8F0] text-[#131b2e] shrink-0">Telugu</button>
+            <button type="button" data-tlang="English" class="tlang-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F4F7FB] border border-[#E2E8F0] text-[#131b2e] shrink-0">English</button>
+          </div>
+
+          <form id="translateForm" class="flex gap-1.5">
+            <input id="translateInput" type="text" placeholder="Type conductor announcement to translate..." class="flex-1 text-[12px] rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2" />
+            <button id="translateSubmitBtn" type="submit" class="px-3 py-2 rounded-xl bg-[#0056B3] text-white text-[11px] font-bold uppercase shrink-0">Speak</button>
+          </form>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-tphrase="Get down at Marathahalli Bridge and take bus 335E to Majestic." class="tphrase-chip text-[10px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#0056B3]">
+              335E Transfer Info
+            </button>
+            <button type="button" data-tphrase="This is an AC Vajra bus. Shakti free pass is not valid here." class="tphrase-chip text-[10px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900">
+              AC Non-Shakti Rule
+            </button>
+            <button type="button" data-tphrase="Please keep 20 rupees change ready for the next stop." class="tphrase-chip text-[10px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">
+              Keep Change Ready
+            </button>
+          </div>
+
+          <div id="translateResultBox" class="hidden bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] font-mono text-[#0056B3] font-bold">
+              <span id="translateLangHeader">TRANSLATED · HINDI</span>
+              <span>gemini-3.8-flash-lite-tts</span>
+            </div>
+            <p id="translateNativeText" class="text-[15px] font-bold text-[#131b2e] leading-snug"></p>
+            <p id="translateRomanText" class="text-[12px] text-[#424752] italic"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#131b2e] text-white text-[12px] font-semibold px-4 py-2 rounded-full shadow-lg"></div>
 
@@ -690,7 +920,10 @@
 
   <script>
     const state = {
+      activeRoute: null,
+      availableRoutes: [],
       stages: [],
+      boardingsByStage: {},
       currentStageId: "agara_junction",
       recentTickets: [],
       shift: null,
@@ -740,17 +973,80 @@
       $("micLabel").textContent = active ? "Listening..." : "Tap To Speak";
     }
 
-    async function loadRouteState() {
-      const res = await fetch("/api/route");
-      const data = await res.json();
-      state.stages = data.stages;
+    function applyRouteStatePayload(data, resetDraftStops = false) {
+      state.activeRoute = data.active_route;
+      state.availableRoutes = data.available_routes || [];
+      state.stages = data.stages || [];
+      state.boardingsByStage = data.boardings_by_stage || {};
       state.shift = data.shift;
-      state.recentTickets = data.recent_tickets;
+      state.recentTickets = data.recent_tickets || [];
+
+      if (resetDraftStops && state.activeRoute) {
+        state.currentStageId = state.activeRoute.default_boarding_stage_id;
+        state.draft.boarding_stage_id = state.activeRoute.default_boarding_stage_id;
+        state.draft.destination_stage_id = state.activeRoute.default_destination_stage_id;
+        if (!state.activeRoute.shakti_eligible) {
+          state.draft.shakti_pass_count = 0;
+          if (state.draft.adult_count === 0) state.draft.adult_count = 1;
+        }
+      }
+      renderRouteChrome();
       renderStageHeader();
+      renderRouteSwitcher();
       renderStagesList();
       renderShiftStats();
       renderTicketsLists();
+    }
+
+    async function loadRouteState() {
+      const res = await fetch("/api/route");
+      const data = await res.json();
+      applyRouteStatePayload(data, true);
       await recalcDraft();
+    }
+
+    async function switchActiveRoute(routeCode) {
+      const res = await fetch("/api/route/select", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ route_code: routeCode })
+      });
+      if (!res.ok) {
+        showToast("Failed to switch route");
+        return;
+      }
+      const data = await res.json();
+      applyRouteStatePayload(data, true);
+      await recalcDraft();
+      showToast(`Switched to BMTC ${data.active_route.route_code} (${data.active_route.title})`);
+    }
+
+    function renderRouteChrome() {
+      const r = state.activeRoute;
+      if (!r) return;
+      $("topTripCode").textContent = r.trip_code;
+      $("headerRouteCode").textContent = r.route_code;
+      $("headerRouteTitle").textContent = r.title;
+      $("headerRouteSubtitle").textContent = `${r.subtitle} · Tap to Switch`;
+      $("stagesRouteHeading").textContent = `BMTC ${r.route_code} · Live Timeline`;
+      $("acTierBanner").classList.toggle("hidden", r.shakti_eligible);
+      $("quickShaktiBtn").disabled = !r.shakti_eligible;
+      $("quickShaktiBtn").classList.toggle("opacity-40", !r.shakti_eligible);
+    }
+
+    function renderRouteSwitcher() {
+      $("routeSwitcherPills").innerHTML = state.availableRoutes.map((r) => {
+        const active = state.activeRoute && r.route_code === state.activeRoute.route_code;
+        return `
+          <button type="button" onclick="switchActiveRoute('${r.route_code}')" class="p-2.5 rounded-xl border text-left transition-all ${active ? "bg-[#0056B3] text-white border-[#0056B3] shadow-sm" : "bg-[#F4F7FB] text-[#131b2e] border-[#E2E8F0] hover:bg-blue-50"}">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[13px] font-extrabold">${r.route_code}</span>
+              ${r.bus_tier === "vajra_ac" ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ${active ? "bg-amber-400 text-[#131b2e]" : "bg-amber-100 text-amber-900"}">AC</span>` : ""}
+            </div>
+            <div class="text-[10px] mt-0.5 truncate ${active ? "text-blue-100" : "text-[#424752]"}">${r.title}</div>
+          </button>
+        `;
+      }).join("");
     }
 
     async function recalcDraft() {
@@ -938,19 +1234,38 @@
     }
 
     function renderStagesList() {
-      $("stagesList").innerHTML = state.stages.map((s) => {
-        const active = s.stage_id === state.currentStageId;
+      const currentIdx = state.stages.findIndex((s) => s.stage_id === state.currentStageId);
+      $("stagesList").innerHTML = state.stages.map((s, idx) => {
+        const isCurrent = idx === currentIdx;
+        const isPassed = idx < currentIdx;
+        const boarded = state.boardingsByStage[s.stage_id] || 0;
+        const isLast = idx === state.stages.length - 1;
         return `
-          <button type="button" onclick="selectBoardingStage('${s.stage_id}')" class="w-full text-left p-3 rounded-xl border flex items-center justify-between transition-colors ${active ? "bg-blue-50 border-[#0056B3]" : "bg-[#F8FAFC] border-[#E2E8F0] hover:bg-blue-50/40"}">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded ${active ? "bg-[#0056B3] text-white" : "bg-slate-200 text-[#131b2e]"}">STAGE ${String(s.stage_number).padStart(2, "0")}</span>
-                <span class="font-headline text-[15px] font-bold text-[#131b2e]">${s.name}</span>
+          <div class="flex items-stretch gap-3">
+            <!-- Vertical Timeline Rail -->
+            <div class="flex flex-col items-center w-6 shrink-0">
+              <div class="w-5 h-5 rounded-full flex items-center justify-center mt-3 ${isCurrent ? "bg-[#0056B3] text-white ring-4 ring-blue-200" : isPassed ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-500"}">
+                <span class="material-symbols-outlined text-[13px]">${isCurrent ? "directions_bus" : isPassed ? "check" : "circle"}</span>
               </div>
-              <div class="text-[12px] text-[#424752] mt-0.5">${s.landmark} · ${s.distance_km} km</div>
+              ${!isLast ? `<div class="w-0.5 flex-1 my-1 ${isPassed ? "bg-emerald-400" : "bg-slate-200"}"></div>` : ""}
             </div>
-            ${active ? '<span class="material-symbols-outlined text-[#0056B3]">check_circle</span>' : ""}
-          </button>
+
+            <!-- Stage Card -->
+            <button type="button" onclick="selectBoardingStage('${s.stage_id}')" class="flex-1 mb-2 text-left p-3 rounded-xl border flex items-center justify-between gap-2 transition-colors ${isCurrent ? "bg-blue-50 border-[#0056B3] shadow-sm" : isPassed ? "bg-slate-50/70 border-[#E2E8F0] opacity-75" : "bg-white border-[#E2E8F0] hover:bg-blue-50/40"}">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded ${isCurrent ? "bg-[#0056B3] text-white" : "bg-slate-200 text-[#131b2e]"}">STG ${String(s.stage_number).padStart(2, "0")}</span>
+                  <span class="font-headline text-[14px] font-bold text-[#131b2e] truncate">${s.name}</span>
+                  ${isCurrent ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-[#131b2e] font-mono text-[9px] font-extrabold uppercase">BUS HERE</span>' : ""}
+                </div>
+                <div class="text-[11px] text-[#424752] mt-0.5 truncate">${s.landmark} · ${s.distance_km} km</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono text-[12px] font-bold ${boarded > 0 ? "text-[#006c49]" : "text-slate-400"} tabular-nums">${boarded} pax</div>
+                <div class="text-[9px] text-[#424752] uppercase">boarded</div>
+              </div>
+            </button>
+          </div>
         `;
       }).join("");
     }
@@ -1183,7 +1498,9 @@
       $("upiQrSvg").innerHTML = rects.join("");
     }
 
-    function showThermalReceipt(ticket) {
+    let activeReceiptBatch = [];
+
+    function renderThermalStub(ticket) {
       $("rcptTicketId").textContent = ticket.ticket_id;
       $("rcptTime").textContent = ticket.issued_at;
       $("rcptStops").textContent = `${ticket.boarding_name} → ${ticket.destination_name}`;
@@ -1203,9 +1520,9 @@
       $("rcptTotal").textContent = `₹${ticket.total_fare}.00`;
 
       if (ticket.total_fare === 0) {
-        $("rcptPaymentLine").innerHTML = `<span>MODE: SHAKTI SCHEME</span><span class="font-bold text-[#006c49]">ID VERIFIED</span>`;
+        $("rcptPaymentLine").innerHTML = `<span>MODE: SHAKTI SCHEME</span><span class="font-bold text-[#006c49]">VISUALLY CHECKED</span>`;
       } else if (ticket.payment_method === "upi") {
-        $("rcptPaymentLine").innerHTML = `<span>MODE: UPI QR DYNAMIC</span><span class="font-bold text-[#0056B3]">PAID</span>`;
+        $("rcptPaymentLine").innerHTML = `<span>MODE: UPI QR SANDBOX</span><span class="font-bold text-[#0056B3]">PAID</span>`;
       } else if (ticket.cash_tendered) {
         $("rcptPaymentLine").innerHTML = `<span>CASH: ₹${ticket.cash_tendered}</span><span class="font-bold">RETURN: ₹${ticket.change_due ?? 0}</span>`;
       } else {
@@ -1214,6 +1531,36 @@
 
       $("rcptFooterNote").textContent = `AI CONFIDENCE ${ticket.confidence_pct || 96}% · NON-TRANSFERABLE · SAFE JOURNEY`;
       renderBarcodeSVG(`${ticket.ticket_id}-${ticket.total_fare}-${ticket.destination_name}`);
+    }
+
+    function selectReceiptBatchIndex(idx) {
+      if (!activeReceiptBatch[idx]) return;
+      renderThermalStub(activeReceiptBatch[idx]);
+      $("rcptBatchTabs").innerHTML = activeReceiptBatch.map((t, i) => `
+        <button type="button" onclick="selectReceiptBatchIndex(${i})" class="px-2.5 py-1.5 rounded-lg font-mono text-[11px] font-bold shrink-0 border transition-colors ${i === idx ? "bg-[#0056B3] text-white border-[#0056B3]" : "bg-[#F4F7FB] text-[#131b2e] border-[#E2E8F0] hover:bg-blue-50"}">
+          #${i + 1} ${t.destination_name.split(" ")[0]} · ₹${t.total_fare}
+        </button>
+      `).join("");
+    }
+
+    function showThermalReceipt(ticket) {
+      activeReceiptBatch = [ticket];
+      $("rcptBatchBar").classList.add("hidden");
+      renderThermalStub(ticket);
+      $("receiptModal").classList.remove("hidden");
+    }
+
+    function showThermalReceiptBatch(tickets, grandTotal, changeDue) {
+      if (!tickets || !tickets.length) return;
+      if (tickets.length === 1) {
+        showThermalReceipt(tickets[0]);
+        return;
+      }
+      activeReceiptBatch = tickets;
+      $("rcptBatchTitle").textContent = `SPLIT BATCH · ${tickets.length} TICKETS`;
+      $("rcptBatchTotal").textContent = `TOTAL ₹${grandTotal}` + (changeDue !== null && changeDue !== undefined ? ` · RET ₹${changeDue}` : "");
+      $("rcptBatchBar").classList.remove("hidden");
+      selectReceiptBatchIndex(0);
       $("receiptModal").classList.remove("hidden");
     }
 
@@ -1302,7 +1649,7 @@
         el.classList.toggle("hidden", name !== tab);
         el.classList.toggle("flex", name === tab);
       });
-      document.querySelectorAll(".nav-tab").forEach((btn) => {
+            document.querySelectorAll(".nav-tab").forEach((btn) => {
         const active = btn.dataset.tab === tab;
         btn.className = active
           ? "nav-tab flex-1 flex flex-col items-center justify-center h-12 rounded-xl text-[#0056B3] bg-blue-50"
@@ -1427,6 +1774,150 @@
     }
 
     // Event bindings
+    let activeSplitPlan = null;
+
+    async function runConductorAgent(query) {
+      const cleaned = query.trim();
+      if (!cleaned) return;
+      const box = $("agentOutputBox");
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+      $("agentSubmitBtn").disabled = true;
+      $("agentSubmitBtn").textContent = "...";
+      $("agentTraceChips").innerHTML = `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-[#0056B3] font-mono text-[10px] font-bold animate-pulse">⚡ Calling gemini-4-neon tools...</span>`;
+      $("agentReplyText").textContent = "";
+      $("agentSplitAction").classList.add("hidden");
+      activeSplitPlan = null;
+
+      try {
+        const res = await fetch("/api/agent/assist", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: cleaned,
+            boarding_stage_id: state.currentStageId,
+            speak_reply: state.voiceReplyEnabled
+          })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: "Agent error" }));
+          $("agentTraceChips").innerHTML = "";
+          $("agentReplyText").textContent = err.detail || "Agent request failed.";
+          return;
+        }
+        const data = await res.json();
+        $("agentTraceChips").innerHTML = (data.tool_trace || []).map((t) => `
+          <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono text-[10px] font-bold">
+            ⚡ ${t.tool_name} (${t.duration_ms}ms) · ${t.result_summary}
+          </span>
+        `).join("") || `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-[#424752] font-mono text-[10px] font-bold">Direct Reply</span>`;
+
+        $("agentReplyText").textContent = data.reply_text;
+
+        if (data.new_current_stage_id) {
+          state.currentStageId = data.new_current_stage_id;
+          renderStageHeader();
+          renderStagesList();
+          await recalcDraft();
+          showToast(`Bus advanced to ${state.stages.find((s) => s.stage_id === data.new_current_stage_id)?.name}`);
+        }
+
+        if (data.split_ticket_plan && data.split_ticket_plan.legs?.length) {
+          activeSplitPlan = data.split_ticket_plan;
+          const legsHtml = activeSplitPlan.legs.map((leg, idx) => {
+            const pax = [];
+            if (leg.adult_count) pax.push(`${leg.adult_count}× Adult`);
+            if (leg.child_count) pax.push(`${leg.child_count}× Child`);
+            if (leg.shakti_pass_count) pax.push(`${leg.shakti_pass_count}× Shakti`);
+            return `
+              <div class="bg-white border border-[#E2E8F0] rounded-lg px-2.5 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[12px] font-bold text-[#131b2e] truncate">Ticket ${idx + 1}: ${leg.boarding_stage.name} → ${leg.destination_stage.name}</div>
+                  <div class="text-[11px] text-[#424752]">${pax.join(" + ")} · ${leg.stages_traveled} stages</div>
+                </div>
+                <span class="font-mono text-[14px] font-extrabold text-[#006c49] tabular-nums shrink-0">₹${leg.total_fare}</span>
+              </div>
+            `;
+          }).join("");
+          const summaryStrip = activeSplitPlan.cash_tendered !== null
+            ? `<div class="bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-[11px] font-mono font-bold text-amber-900">
+                 <span>Grand Total: ₹${activeSplitPlan.grand_total} (Cash ₹${activeSplitPlan.cash_tendered})</span>
+                 <span class="bg-amber-500 text-white px-2 py-0.5 rounded">Return ₹${activeSplitPlan.change_due}</span>
+               </div>`
+            : `<div class="bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-[11px] font-mono font-bold text-[#0056B3]">
+                 <span>${activeSplitPlan.legs.length} Tickets Combined</span>
+                 <span>Total ₹${activeSplitPlan.grand_total}</span>
+               </div>`;
+          $("agentSplitLegsList").innerHTML = legsHtml + summaryStrip;
+          $("issueSplitPlanLabel").textContent = `Confirm & Issue ${activeSplitPlan.legs.length} Split Tickets · ₹${activeSplitPlan.grand_total}`;
+          $("agentSplitAction").classList.remove("hidden");
+        }
+
+        if (data.tts_audio_base64) {
+          playBase64Audio(data.tts_audio_base64, data.tts_mime_type || "audio/wav", data.reply_text);
+        } else if (data.reply_text) {
+          speakBrowserFallback(data.reply_text);
+        }
+      } finally {
+        $("agentSubmitBtn").disabled = false;
+        $("agentSubmitBtn").textContent = "Ask";
+      }
+    }
+
+    $("agentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runConductorAgent($("agentInput").value);
+    });
+
+    document.querySelectorAll(".agent-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("agentInput").value = btn.dataset.agent;
+        runConductorAgent(btn.dataset.agent);
+      });
+    });
+
+    $("issueSplitPlanBtn").addEventListener("click", async () => {
+      if (!activeSplitPlan || !activeSplitPlan.legs?.length) return;
+      const btn = $("issueSplitPlanBtn");
+      btn.disabled = true;
+      const issuedBatch = [];
+      const planSnapshot = activeSplitPlan;
+      try {
+        for (const leg of planSnapshot.legs) {
+          const res = await fetch("/api/tickets/issue", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              boarding_stage_id: leg.boarding_stage.stage_id,
+              destination_stage_id: leg.destination_stage.stage_id,
+              adult_count: leg.adult_count,
+              child_count: leg.child_count,
+              shakti_pass_count: leg.shakti_pass_count,
+              payment_method: planSnapshot.payment_method,
+              cash_tendered: null,
+              confidence_pct: 98
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            state.shift = data.shift;
+            state.recentTickets = data.recent_tickets;
+            issuedBatch.push(data.ticket);
+          }
+        }
+        renderShiftStats();
+        renderTicketsLists();
+        $("agentSplitAction").classList.add("hidden");
+        showToast(`Issued ${issuedBatch.length} split tickets · Total ₹${planSnapshot.grand_total}`);
+        if (issuedBatch.length) {
+          showThermalReceiptBatch(issuedBatch, planSnapshot.grand_total, planSnapshot.change_due);
+        }
+        activeSplitPlan = null;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     $("utteranceForm").addEventListener("submit", (e) => {
       e.preventDefault();
       runLiveParse($("utteranceInput").value);
@@ -1657,6 +2148,20 @@
     });
 
     $("stageSelectorBtn").addEventListener("click", () => switchTab("stages"));
+    $("routeHeaderSwitchBtn").addEventListener("click", () => switchTab("stages"));
+    $("advanceNextStageBtn").addEventListener("click", async () => {
+      const idx = state.stages.findIndex((s) => s.stage_id === state.currentStageId);
+      const next = state.stages[Math.min(idx + 1, state.stages.length - 1)];
+      if (!next || next.stage_id === state.currentStageId) {
+        showToast("Already at terminal stage");
+        return;
+      }
+      state.currentStageId = next.stage_id;
+      renderStageHeader();
+      renderStagesList();
+      await recalcDraft();
+      showToast(`Bus advanced to ${next.name}`);
+    });
     $("openSheetBtn").addEventListener("click", () => openDisambiguationDrawer(false));
     $("openDisambigTestBtn").addEventListener("click", () => {
       if (state.draft.disambiguationOptions.length) {
@@ -1693,6 +2198,268 @@
       $("editModal").classList.add("hidden");
       await recalcDraft();
       showToast("Pending ticket updated");
+    });
+
+    $("generateHandoverBtn").addEventListener("click", async () => {
+      const btn = $("generateHandoverBtn");
+      const label = $("handoverBtnLabel");
+      btn.disabled = true;
+      label.textContent = "Auditing Shift with Gemini 4 Neon...";
+      try {
+        const res = await fetch("/api/audit/handover", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ depot_name: "BMTC Depot-27 (HSR / ORR)" })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: "Handover failed" }));
+          showToast(err.detail || "Audit error");
+          return;
+        }
+        const r = await res.json();
+        const box = $("handoverReportBox");
+        box.classList.remove("hidden");
+        box.classList.add("flex");
+
+        const badge = $("handoverGateBadge");
+        if (r.risk_gate.requires_manager_review) {
+          badge.className = "px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-mono text-[10px] font-bold uppercase";
+          badge.textContent = `⚠ MANAGER REVIEW · ${r.risk_gate.confidence_pct}%`;
+        } else {
+          badge.className = "px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 font-mono text-[10px] font-bold uppercase";
+          badge.textContent = `✓ CLEAR FOR SIGN-OFF · ${r.risk_gate.confidence_pct}%`;
+        }
+        $("handoverTimeText").textContent = `${r.route_code} · ${r.generated_at}`;
+        $("handoverCash").textContent = `₹${r.cash_to_deposit_inr.toLocaleString("en-IN")}`;
+        $("handoverShaktiClaim").textContent = `₹${r.shakti_govt_claim_inr.toLocaleString("en-IN")} (${r.shakti_passes_count})`;
+        $("handoverUpi").textContent = `₹${r.upi_settled_inr.toLocaleString("en-IN")}`;
+        $("handoverVoids").textContent = `${r.voided_tickets} (${r.void_rate_pct}%)`;
+        $("handoverEnText").textContent = r.brief.english_summary;
+        $("handoverKnText").textContent = r.brief.kannada_summary;
+        $("handoverChecklist").innerHTML = (r.brief.action_checklist || []).map((c) => `<li>${c}</li>`).join("");
+        showToast("Depot Handover Report generated");
+      } finally {
+        btn.disabled = false;
+        label.textContent = "Refresh Depot Handover Report";
+      }
+    });
+
+    // ---- STEP 8: HANDS-FREE GEMINI 3.8 LIVE WS + PASSENGER TRANSLATOR ----
+    const liveState = {
+      ws: null,
+      audioCtx: null,
+      stream: null,
+      processor: null,
+      playQueueTime: 0,
+      targetLang: "Hindi"
+    };
+
+    function appendLiveLog(role, text) {
+      const log = $("liveWsLog");
+      const item = document.createElement("div");
+      item.className = role === "gemini"
+        ? "bg-white border border-blue-200 rounded-lg px-2.5 py-1.5 text-[#003f87]"
+        : role === "user"
+          ? "bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-emerald-900"
+          : "text-[11px] font-mono text-[#424752]";
+      item.textContent = role === "system" ? text : `${role === "gemini" ? "Copilot" : "You"}: ${text}`;
+      log.appendChild(item);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function floatTo16BitPCMBase64(float32Array) {
+      const buf = new ArrayBuffer(float32Array.length * 2);
+      const view = new DataView(buf);
+      for (let i = 0; i < float32Array.length; i++) {
+        const s = Math.max(-1, Math.min(1, float32Array[i]));
+        view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      }
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function playPcm24kChunk(base64Pcm) {
+      if (!state.voiceReplyEnabled) return;
+      if (!liveState.audioCtx) {
+        liveState.audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+      }
+      const ctx = liveState.audioCtx;
+      const raw = atob(base64Pcm);
+      const samples = raw.length / 2;
+      const audioBuf = ctx.createBuffer(1, samples, 24000);
+      const chan = audioBuf.getChannelData(0);
+      for (let i = 0; i < samples; i++) {
+        const lo = raw.charCodeAt(i * 2);
+        const hi = raw.charCodeAt(i * 2 + 1);
+        let val = (hi << 8) | lo;
+        if (val >= 0x8000) val -= 0x10000;
+        chan[i] = val / 32768;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = audioBuf;
+      src.connect(ctx.destination);
+      const startAt = Math.max(ctx.currentTime, liveState.playQueueTime);
+      src.start(startAt);
+      liveState.playQueueTime = startAt + audioBuf.duration;
+    }
+
+    function stopLiveWsSession() {
+      if (liveState.processor) { try { liveState.processor.disconnect(); } catch {} liveState.processor = null; }
+      if (liveState.stream) { liveState.stream.getTracks().forEach((t) => t.stop()); liveState.stream = null; }
+      if (liveState.ws) { try { liveState.ws.close(); } catch {} liveState.ws = null; }
+      $("liveWsDot").className = "w-2.5 h-2.5 rounded-full bg-slate-400";
+      $("liveWsStatus").textContent = "Disconnected · WS /api/voice/live";
+      $("liveWsBtnLabel").textContent = "Start Hands-Free 3.8 Live";
+      $("toggleLiveWsBtn").className = "w-full h-12 rounded-xl bg-[#006c49] hover:bg-emerald-700 text-white font-headline text-[13px] font-bold uppercase flex items-center justify-center gap-2 shadow-sm";
+    }
+
+    async function startLiveWsSession() {
+      if (liveState.ws) {
+        stopLiveWsSession();
+        return;
+      }
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      const wsUrl = `${proto}//${location.host}/api/voice/live?boarding_stage_id=${encodeURIComponent(state.currentStageId)}`;
+      const ws = new WebSocket(wsUrl);
+      liveState.ws = ws;
+      $("liveWsLog").innerHTML = "";
+      $("liveWsStatus").textContent = "Connecting to gemini-3.8-live...";
+
+      ws.onopen = async () => {
+        $("liveWsDot").className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+        $("liveWsBtnLabel").textContent = "Stop Live Stream";
+        $("toggleLiveWsBtn").className = "w-full h-12 rounded-xl bg-red-600 hover:bg-red-700 text-white font-headline text-[13px] font-bold uppercase flex items-center justify-center gap-2 shadow-sm";
+        appendLiveLog("system", "WebSocket open — initializing 16kHz mic...");
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+          const source = ctx.createMediaStreamSource(stream);
+          const proc = ctx.createScriptProcessor(4096, 1, 1);
+          proc.onaudioprocess = (ev) => {
+            if (ws.readyState !== WebSocket.OPEN) return;
+            const b64 = floatTo16BitPCMBase64(ev.inputBuffer.getChannelData(0));
+            ws.send(JSON.stringify({ type: "audio", data: b64 }));
+          };
+          source.connect(proc);
+          proc.connect(ctx.destination);
+          liveState.stream = stream;
+          liveState.processor = proc;
+          appendLiveLog("system", "Mic streaming live to gemini-3.8-live!");
+        } catch {
+          appendLiveLog("system", "Mic unavailable — you can still send live text turns below.");
+        }
+      };
+
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data || "{}");
+        if (msg.type === "connected") {
+          $("liveWsStatus").textContent = `Connected · ${msg.model}`;
+        } else if (msg.type === "audio" && msg.data) {
+          playPcm24kChunk(msg.data);
+        } else if (msg.type === "input_transcript" && msg.text) {
+          appendLiveLog("user", msg.text);
+        } else if (msg.type === "output_transcript" && msg.text) {
+          appendLiveLog("gemini", msg.text);
+        } else if (msg.type === "interrupted") {
+          liveState.playQueueTime = 0;
+          appendLiveLog("system", "⚡ Interrupted by conductor");
+        } else if (msg.type === "error") {
+          appendLiveLog("system", `Error: ${msg.detail}`);
+        }
+      };
+
+      ws.onclose = () => stopLiveWsSession();
+    }
+
+    async function runPassengerTranslate(text) {
+      const cleaned = text.trim();
+      if (!cleaned) return;
+      $("translateSubmitBtn").disabled = true;
+      $("translateSubmitBtn").textContent = "...";
+      try {
+        const res = await fetch("/api/voice/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: cleaned,
+            target_language: liveState.targetLang,
+            speak_reply: state.voiceReplyEnabled
+          })
+        });
+        if (!res.ok) {
+          showToast("Translation failed");
+          return;
+        }
+        const data = await res.json();
+        $("translateResultBox").classList.remove("hidden");
+        $("translateLangHeader").textContent = `${data.source_language} → ${data.target_language}`.toUpperCase();
+        $("translateNativeText").textContent = data.translated_text;
+        $("translateRomanText").textContent = data.romanized_text;
+        if (data.tts_audio_base64) {
+          playBase64Audio(data.tts_audio_base64, data.tts_mime_type || "audio/wav", data.translated_text);
+        } else {
+          speakBrowserFallback(data.translated_text);
+        }
+      } finally {
+        $("translateSubmitBtn").disabled = false;
+        $("translateSubmitBtn").textContent = "Speak";
+      }
+    }
+
+    $("openLiveModalBtn").addEventListener("click", () => $("liveTranslateModal").classList.remove("hidden"));
+    $("closeLiveModalBtn").addEventListener("click", () => {
+      stopLiveWsSession();
+      $("liveTranslateModal").classList.add("hidden");
+    });
+    $("tabLiveWsBtn").addEventListener("click", () => {
+      $("panelLiveWs").classList.remove("hidden");
+      $("panelLiveWs").classList.add("flex");
+      $("panelTranslate").classList.add("hidden");
+      $("panelTranslate").classList.remove("flex");
+      $("tabLiveWsBtn").className = "h-9 rounded-lg bg-[#0056B3] text-white text-[11px] font-bold uppercase";
+      $("tabTranslateBtn").className = "h-9 rounded-lg text-[#424752] text-[11px] font-bold uppercase hover:text-[#0056B3]";
+    });
+    $("tabTranslateBtn").addEventListener("click", () => {
+      $("panelTranslate").classList.remove("hidden");
+      $("panelTranslate").classList.add("flex");
+      $("panelLiveWs").classList.add("hidden");
+      $("panelLiveWs").classList.remove("flex");
+      $("tabTranslateBtn").className = "h-9 rounded-lg bg-[#0056B3] text-white text-[11px] font-bold uppercase";
+      $("tabLiveWsBtn").className = "h-9 rounded-lg text-[#424752] text-[11px] font-bold uppercase hover:text-[#0056B3]";
+    });
+    $("toggleLiveWsBtn").addEventListener("click", startLiveWsSession);
+    $("liveWsTextForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = $("liveWsTextInput").value.trim();
+      if (!val || !liveState.ws || liveState.ws.readyState !== WebSocket.OPEN) {
+        showToast("Start Live session first");
+        return;
+      }
+      liveState.ws.send(JSON.stringify({ type: "text", text: val }));
+      appendLiveLog("user", val);
+      $("liveWsTextInput").value = "";
+    });
+    document.querySelectorAll(".tlang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        liveState.targetLang = btn.dataset.tlang;
+        document.querySelectorAll(".tlang-btn").forEach((b) => {
+          b.className = b === btn
+            ? "tlang-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#0056B3] text-white shrink-0"
+            : "tlang-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F4F7FB] border border-[#E2E8F0] text-[#131b2e] shrink-0";
+        });
+      });
+    });
+    $("translateForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runPassengerTranslate($("translateInput").value);
+    });
+    document.querySelectorAll(".tphrase-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("translateInput").value = btn.dataset.tphrase;
+        runPassengerTranslate(btn.dataset.tphrase);
+      });
     });
 
     document.querySelectorAll(".nav-tab").forEach((btn) => {

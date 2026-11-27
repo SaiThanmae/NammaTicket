@@ -21,10 +21,13 @@ from app.core.genai_clients import GeminiConfigError
 from app.services.fare_service import (
     FareBreakdown,
     IssuedTicket,
+    RouteMeta,
     RouteStage,
     ShiftSummary,
     calculate_fare,
+    get_active_route,
     get_all_stages,
+    list_routes,
     shift_ledger,
 )
 from app.services.ticket_agent_service import TicketParseResult, parse_voice_ticket_request
@@ -33,11 +36,20 @@ router = APIRouter(prefix="/api", tags=["NammaTicket Copilot"])
 
 
 class RouteStateResponse(BaseModel):
-    """Initial and live cockpit state for Route 500D."""
+    """Initial and live cockpit state for the active BMTC route."""
 
+    active_route: RouteMeta
+    available_routes: list[RouteMeta]
     stages: list[RouteStage]
+    boardings_by_stage: dict[str, int]
     shift: ShiftSummary
     recent_tickets: list[IssuedTicket]
+
+
+class SelectRouteRequest(BaseModel):
+    """Payload to switch the active BMTC route (500D, 335E, KIA-7A)."""
+
+    route_code: str = Field(..., min_length=2, max_length=16)
 
 
 class ParseVoiceRequest(BaseModel):
@@ -83,14 +95,47 @@ class IssueTicketResponse(BaseModel):
     recent_tickets: list[IssuedTicket]
 
 
-@router.get("/route", response_model=RouteStateResponse)
-def get_route_state() -> RouteStateResponse:
-    """Return BMTC 500D stages, shift summary, and recent tickets."""
+def _build_route_state() -> RouteStateResponse:
+    """Assemble full active route state for the conductor cockpit."""
+    cfg = get_active_route()
+    active_meta = RouteMeta(
+        route_code=cfg.route_code,
+        title=cfg.title,
+        subtitle=cfg.subtitle,
+        trip_code=cfg.trip_code,
+        bus_tier=cfg.bus_tier,
+        shakti_eligible=cfg.shakti_eligible,
+        stage_count=len(cfg.stages),
+        default_boarding_stage_id=cfg.default_boarding_stage_id,
+        default_destination_stage_id=cfg.default_destination_stage_id,
+    )
     return RouteStateResponse(
-        stages=get_all_stages(),
+        active_route=active_meta,
+        available_routes=list_routes(),
+        stages=get_all_stages(cfg.route_code),
+        boardings_by_stage=shift_ledger.boardings_map(),
         shift=shift_ledger.summary(),
         recent_tickets=shift_ledger.list_recent(),
     )
+
+
+@router.get("/route", response_model=RouteStateResponse)
+def get_route_state() -> RouteStateResponse:
+    """Return active BMTC route stages, available routes, shift summary, and recent tickets."""
+    return _build_route_state()
+
+
+@router.post("/route/select", response_model=RouteStateResponse)
+def select_active_route(payload: SelectRouteRequest) -> RouteStateResponse:
+    """Switch the active BMTC route (500D, 335E, or KIA-7A) and return updated state."""
+    try:
+        shift_ledger.set_active_route(payload.route_code)
+    except KeyError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+    return _build_route_state()
 
 
 @router.post("/tickets/parse", response_model=TicketParseResult)

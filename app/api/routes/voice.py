@@ -22,9 +22,11 @@ from app.core.genai_clients import GeminiConfigError, get_genai_client
 from app.core.models import MODEL_IDS
 from app.services.ticket_agent_service import TicketParseResult
 from app.services.voice_service import (
+    PassengerTranslationResponse,
     build_live_connect_config,
     parse_audio_ticket_request,
     synthesize_conductor_speech,
+    translate_passenger_message,
 )
 
 router = APIRouter(prefix="/api/voice", tags=["Voice & Gemini Live"])
@@ -108,6 +110,35 @@ async def create_tts_speech(payload: TTSRequest) -> TTSResponse:
         mime_type=mime_type,
         audio_base64=audio_b64,
     )
+
+
+class TranslateRequest(BaseModel):
+    """Conductor/passenger message to translate and speak aloud."""
+
+    text: str = Field(..., min_length=1, max_length=400)
+    target_language: str = Field(default="Hindi", min_length=2, max_length=40)
+    speak_reply: bool = Field(default=True)
+
+
+@router.post("/translate", response_model=PassengerTranslationResponse)
+async def translate_passenger_endpoint(payload: TranslateRequest) -> PassengerTranslationResponse:
+    """Translate a bus announcement or passenger query and speak it via Gemini 3.8 TTS."""
+    try:
+        return await translate_passenger_message(
+            text=payload.text.strip(),
+            target_language=payload.target_language.strip(),
+            speak_reply=payload.speak_reply,
+        )
+    except GeminiConfigError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Translation error: {type(exc).__name__}",
+        ) from exc
 
 
 @router.websocket("/live")

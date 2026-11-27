@@ -14,7 +14,7 @@ Feature & Use Cases:
 """
 
 from google.genai import types
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from app.core.config import get_settings
 from app.core.genai_clients import get_beta_genai_client, get_genai_client
@@ -289,6 +289,84 @@ async def parse_audio_ticket_request(
         disambiguation_options=options,
         clarification_prompt=parsed.clarification_prompt,
         spoken_reply_text=spoken_text,
+        tts_audio_base64=tts_b64 or None,
+        tts_mime_type=tts_mime,
+    )
+
+
+class PassengerTranslation(BaseModel):
+    """Structured transit-aware passenger translation with romanized reading."""
+
+    source_language: str = Field(description="Detected input language.")
+    target_language: str = Field(description="Target language requested.")
+    translated_text: str = Field(description="Natural, polite translation in target language script.")
+    romanized_text: str = Field(description="Easy-to-read Latin/English phonetic pronunciation.")
+
+
+class PassengerTranslationResponse(PassengerTranslation):
+    """Full translation response including optional Gemini 3.8 TTS audio."""
+
+    model: str
+    tts_audio_base64: str | None = None
+    tts_mime_type: str | None = None
+
+
+async def translate_passenger_message(
+    text: str,
+    target_language: str = "Hindi",
+    speak_reply: bool = True,
+) -> PassengerTranslationResponse:
+    """Translate conductor/passenger transit guidance via gemini-4-hydrogen + 3.8 TTS."""
+    settings = get_settings()
+    secret_tuple = (settings.gemini_api_key,) if settings.gemini_api_key else ()
+    model_id = MODEL_IDS["fast_workhorse"]
+
+    log_function_call(
+        "translate_passenger_message",
+        params={"target_language": target_language, "text": text},
+        secret_values=secret_tuple,
+    )
+
+    client = get_genai_client()
+    interaction = await client.aio.interactions.create(
+        model=model_id,
+        system_instruction=(
+            "You are a polite Bengaluru BMTC bus conductor translator. "
+            "Translate the message accurately into the requested target language while keeping "
+            "BMTC route numbers (500D, 335E, KIA-7A), Bengaluru stop names, and rupee amounts accurate. "
+            "Keep it short and clear for a noisy bus."
+        ),
+        input=f"Target language: {target_language}\nMessage: \"{text}\"",
+        response_format={
+            "type": "text",
+            "mime_type": "application/json",
+            "schema": PassengerTranslation.model_json_schema(),
+        },
+    )
+
+    parsed = PassengerTranslation.model_validate_json((interaction.output_text or "").strip())
+    log_genai_call(
+        operation="interactions.create.translate",
+        model=model_id,
+        params={"target_language": target_language},
+        output=parsed.model_dump(),
+        secret_values=secret_tuple,
+    )
+
+    tts_mime: str | None = None
+    tts_b64: str | None = None
+    if speak_reply and parsed.translated_text:
+        try:
+            tts_mime, tts_b64 = await synthesize_conductor_speech(parsed.translated_text)
+        except Exception:
+            tts_mime, tts_b64 = None, None
+
+    return PassengerTranslationResponse(
+        model=model_id,
+        source_language=parsed.source_language,
+        target_language=parsed.target_language,
+        translated_text=parsed.translated_text,
+        romanized_text=parsed.romanized_text,
         tts_audio_base64=tts_b64 or None,
         tts_mime_type=tts_mime,
     )
