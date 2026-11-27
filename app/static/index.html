@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>NammaTicket Copilot · BMTC 500D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#003f87",
+            "primary-container": "#0056b3",
+            "primary-fixed": "#d7e2ff",
+            "on-primary": "#ffffff",
+            "on-primary-fixed-variant": "#004491",
+            "secondary": "#006c49",
+            "secondary-container": "#6cf8bb",
+            "on-secondary-container": "#00714d",
+            "tertiary-fixed": "#ffddb8",
+            "tertiary-fixed-dim": "#ffb95f",
+            "on-tertiary-fixed-variant": "#653e00",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error-container": "#93000a",
+            "surface": "#F4F7FB",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f2f3ff",
+            "surface-container": "#eaedff",
+            "surface-container-high": "#e2e7ff",
+            "surface-variant": "#dae2fd",
+            "outline-variant": "#c2c6d4",
+            "on-surface": "#131b2e",
+            "on-surface-variant": "#424752"
+          },
+          fontFamily: {
+            "headline": ["Plus Jakarta Sans", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+            "mono": ["JetBrains Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #F4F7FB;
+        color: #131b2e;
+        font-family: "Inter", sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+        -webkit-tap-highlight-color: transparent;
+        min-height: 100dvh;
+      }
+      .tabular-nums { font-variant-numeric: tabular-nums; }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    }
+    ::-webkit-scrollbar { display: none; }
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar { transform-origin: bottom; animation: eqPulse 0.8s ease-in-out infinite; }
+    .eq-paused { animation-play-state: paused; transform: scaleY(0.35); }
+  </style>
+</head>
+<body class="bg-[#F4F7FB] text-[#131b2e] antialiased min-h-screen flex flex-col items-center">
+  <!-- Mobile Handheld Shell (max-w-md centered on desktop for live stage demo) -->
+  <div class="w-full max-w-md min-h-screen flex flex-col relative bg-[#F4F7FB] shadow-xl">
+
+    <!-- TOP APP BAR (BMTC Royal Blue #0056B3) -->
+    <header class="sticky top-0 w-full z-40 pt-safe bg-[#0056B3] text-white shadow-md">
+      <div class="h-14 px-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="h-7 px-2 bg-white/15 border border-white/20 rounded-md flex items-center gap-1.5 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-white">BMTC POS #412</span>
+          </div>
+          <h1 class="font-headline text-[16px] font-bold text-white truncate tracking-tight">NammaTicket</h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="px-2 py-0.5 rounded bg-white/15 border border-white/20 font-mono text-[12px] font-bold text-white uppercase">R-335E</div>
+          <div class="w-8 h-8 rounded-full bg-white text-[#0056B3] flex items-center justify-center shadow-sm shrink-0">
+            <span class="material-symbols-outlined text-[18px]">person</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 w-full bg-[#F4F7FB] pt-3 pb-24 px-4 flex flex-col gap-3">
+
+      <!-- VIEW 1: COPILOT COCKPIT -->
+      <div id="viewCopilot" class="flex flex-col gap-3">
+
+        <!-- SECTION 1: BMTC ROYAL BLUE ROUTE HEADER -->
+        <section class="bg-[#0056B3] text-white rounded-2xl p-3.5 shadow-md flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="bg-white text-[#0056B3] font-headline text-[18px] font-extrabold px-2.5 py-1 rounded-lg shrink-0 tracking-tight shadow-sm">500D</span>
+              <div class="flex flex-col min-w-0">
+                <span class="font-headline text-[16px] font-bold text-white truncate leading-tight">Silk Board → Hebbal</span>
+                <span class="text-[12px] text-blue-100 truncate">Outer Ring Road Express</span>
+              </div>
+            </div>
+            <button id="langToggleBtn" type="button" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/25 px-2.5 py-1 rounded-full shrink-0 transition-colors">
+              <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span>
+              <span id="langBadgeText" class="text-[10px] font-bold text-white uppercase tracking-wider">LIVE · EN-IN</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between bg-white/10 border border-white/15 rounded-xl px-3 py-2">
+            <button id="stageSelectorBtn" type="button" class="flex items-center gap-2 text-left active:opacity-75 transition-opacity">
+              <span class="material-symbols-outlined text-amber-300 text-[20px]">pin_drop</span>
+              <div class="flex flex-col">
+                <span class="text-[10px] font-semibold text-blue-100 uppercase tracking-wider">Current Stage</span>
+                <span class="text-[14px] text-white font-bold flex items-center gap-0.5">
+                  <span id="currentStageName">Agara Junction</span>
+                  <span class="material-symbols-outlined text-[18px] text-amber-300">arrow_drop_down</span>
+                </span>
+              </div>
+            </button>
+            <div class="flex items-center gap-1.5 bg-white/15 px-2.5 py-1 rounded-lg">
+              <span class="text-[11px] text-blue-100">Next:</span>
+              <span id="nextStageText" class="font-mono text-[12px] text-white font-bold tabular-nums">Iblur</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: LIVE VOICE TRANSCRIPTION & QUICK DEMO STRIP -->
+        <section class="bg-white border border-[#E2E8F0] rounded-2xl p-3 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[#0056B3] text-[18px]">mic</span>
+              <span id="voiceStreamLabel" class="text-[11px] font-bold text-[#0056B3] uppercase tracking-wider">Conductor &amp; Passenger Voice Stream</span>
+            </div>
+            <div id="eqBars" aria-label="Audio waveform indicator" class="flex items-end gap-1 h-4 px-1">
+              <span class="eq-bar eq-paused w-1 bg-[#0056B3] rounded-full h-2" style="animation-delay:0.05s"></span>
+              <span class="eq-bar eq-paused w-1 bg-emerald-500 rounded-full h-4" style="animation-delay:0.2s"></span>
+              <span class="eq-bar eq-paused w-1 bg-[#0056B3] rounded-full h-3" style="animation-delay:0.1s"></span>
+              <span class="eq-bar eq-paused w-1 bg-emerald-500 rounded-full h-4" style="animation-delay:0.3s"></span>
+              <span class="eq-bar eq-paused w-1 bg-[#0056B3] rounded-full h-2" style="animation-delay:0.15s"></span>
+            </div>
+          </div>
+
+          <div class="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <p id="transcriptText" class="text-[15px] text-[#131b2e] italic font-semibold leading-snug">
+                “Erdu Marathahalli Bridge, ondu Shakti pass, ₹100 nota”
+              </p>
+              <button id="replayVoiceBtn" type="button" class="h-7 px-2 rounded-lg bg-white border border-[#E2E8F0] hover:bg-blue-50 text-[#0056B3] text-[11px] font-bold flex items-center gap-1 shrink-0" title="Speak confirmation via Gemini 3.8 TTS">
+                <span class="material-symbols-outlined text-[15px]">volume_up</span>
+                <span>Speak</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between mt-1.5 text-[#424752] text-[11px]">
+              <span id="transcriptMeta">Gemini 4 Audio + Decision 1 + 3.8 TTS</span>
+              <span id="detectedLangBadge" class="text-[#006c49] font-semibold">Kannada + English Mix</span>
+            </div>
+          </div>
+
+          <!-- Live Type / Demo Utterance Input -->
+          <form id="utteranceForm" class="mt-2 flex gap-1.5">
+            <input
+              id="utteranceInput"
+              type="text"
+              placeholder="Speak via Mic or type e.g. 'Erdu Bellandur ₹50'"
+              class="flex-1 text-[13px] rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 focus:border-[#0056B3] focus:ring-0"
+            />
+            <button
+              id="parseSubmitBtn"
+              type="submit"
+              class="px-3.5 py-2 rounded-xl bg-[#0056B3] hover:bg-[#003f87] text-white text-[12px] font-bold uppercase tracking-wide shrink-0 transition-colors"
+            >
+              Parse
+            </button>
+          </form>
+
+          <!-- 1-Tap Stage Demo Chips (Real Live API Calls) -->
+          <div class="flex items-center gap-1.5 mt-2 overflow-x-auto pb-0.5">
+            <span class="text-[10px] font-bold text-[#424752] uppercase shrink-0">Try Live:</span>
+            <button type="button" data-demo="Erdu Marathahalli Bridge, ondu Shakti pass, 100 nota" class="demo-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 shrink-0 hover:bg-emerald-100">
+              2× Bridge + Shakti ₹100
+            </button>
+            <button type="button" data-demo="Marathahalli ondu full ondu half" class="demo-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 shrink-0 hover:bg-amber-100">
+              Ambiguous Marathahalli
+            </button>
+            <button type="button" data-demo="Ek Hebbal UPI" class="demo-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#0056B3] shrink-0 hover:bg-blue-100">
+              1× Hebbal UPI
+            </button>
+          </div>
+        </section>
+
+        <!-- SECTION 3: HERO CARD — PENDING TICKET CONFIRMATION -->
+        <section id="pendingCard" class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-md flex flex-col gap-3.5 relative">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+              <span class="text-[11px] font-bold text-[#0056B3] uppercase tracking-widest">PENDING TICKET</span>
+            </div>
+            <div id="confidenceBadge" class="flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums">
+              <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">check_circle</span>
+              <span id="confidenceBadgeText">96% AI CONFIDENCE</span>
+            </div>
+          </div>
+
+          <!-- Route Visual Hop -->
+          <div class="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-3 flex items-center justify-between">
+            <div class="flex flex-col min-w-0">
+              <span class="text-[10px] font-semibold text-[#424752] uppercase tracking-wider">Boarding</span>
+              <span id="draftBoarding" class="text-[14px] text-[#131b2e] truncate font-semibold">Agara Junction</span>
+            </div>
+            <div class="flex flex-col items-center px-2 shrink-0">
+              <span id="draftStages" class="text-[10px] text-[#0056B3] font-bold uppercase tabular-nums">5 Stages</span>
+              <span class="material-symbols-outlined text-[#0056B3] text-[22px]">arrow_forward</span>
+              <span id="draftDistance" class="text-[11px] text-[#424752] tabular-nums">7.4 km</span>
+            </div>
+            <div class="flex flex-col min-w-0 text-right">
+              <span class="text-[10px] font-semibold text-[#424752] uppercase tracking-wider">Destination</span>
+              <span id="draftDestination" class="font-headline text-[16px] text-[#131b2e] font-bold truncate">Marathahalli Bridge</span>
+            </div>
+          </div>
+
+          <!-- Itemized Passenger Breakdown Rows -->
+          <div id="passengerRows" class="flex flex-col gap-2"></div>
+
+          <!-- Total Fare & Warm Saffron Change Due Pill -->
+          <div class="bg-[#F4F7FB] border border-[#E2E8F0] p-3 rounded-xl flex flex-col gap-2.5">
+            <div class="flex items-baseline justify-between">
+              <span class="text-[11px] font-bold text-[#424752] uppercase tracking-wider">TOTAL FARE COLLECTIBLE</span>
+              <span id="draftTotalFare" class="font-mono text-[32px] leading-none font-extrabold text-[#006c49] tabular-nums">₹40</span>
+            </div>
+            <div id="changeDueRow" class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 text-amber-800">
+                <span class="material-symbols-outlined text-[18px]">payments</span>
+                <span id="cashTenderedText" class="font-mono text-[13px] font-bold tabular-nums">Cash ₹100</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="togglePaymentModeBtn" type="button" class="px-2 py-1 rounded-md bg-white/90 border border-slate-300 text-[#0056B3] font-mono text-[11px] font-bold hover:bg-blue-50" title="Switch Cash / UPI QR">
+                  UPI QR
+                </button>
+                <div id="changeDuePill" class="bg-amber-500 text-white px-2.5 py-1 rounded-md font-mono text-[13px] font-bold shadow-sm tabular-nums">
+                  Return ₹60
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Action: Large Tactile Emerald Green Issue Button -->
+          <button id="issueTicketBtn" type="button" class="w-full h-14 bg-[#006c49] hover:bg-emerald-700 active:scale-[0.98] transition-all rounded-xl flex items-center justify-center gap-2 text-white shadow-md shadow-emerald-600/20">
+            <span class="material-symbols-outlined text-[24px]" style="font-variation-settings:'FILL' 1;">print</span>
+            <span id="issueBtnLabel" class="font-headline text-[17px] tracking-wide uppercase font-bold tabular-nums">ISSUE TICKET · ₹40</span>
+          </button>
+
+          <!-- Secondary Action Grid -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="editTicketBtn" type="button" class="h-12 bg-white border border-[#E2E8F0] hover:bg-slate-50 active:scale-[0.98] transition-all rounded-xl flex items-center justify-center gap-1.5 text-[#131b2e] shadow-sm">
+              <span class="material-symbols-outlined text-[18px] text-[#0056B3]">edit_note</span>
+              <span class="text-[12px] font-bold uppercase">EDIT FARE</span>
+            </button>
+            <button id="cancelTicketBtn" type="button" class="h-12 bg-red-50 border border-red-200 hover:bg-red-100 active:scale-[0.98] transition-all rounded-xl flex items-center justify-center gap-1.5 text-red-700 shadow-sm">
+              <span class="material-symbols-outlined text-[18px]">cancel</span>
+              <span class="text-[12px] font-bold uppercase">DISCARD</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- SECTION 4: COMPACT SHIFT PULSE STRIP -->
+        <section class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 overflow-x-auto py-0.5 flex-1">
+            <div class="flex items-center gap-1.5 bg-white border border-[#E2E8F0] px-2.5 py-1.5 rounded-xl shadow-sm shrink-0">
+              <span class="material-symbols-outlined text-[#0056B3] text-[16px]">confirmation_number</span>
+              <div class="flex flex-col">
+                <span class="text-[9px] font-semibold text-[#424752] uppercase">Tickets</span>
+                <span id="statTickets" class="font-mono text-[13px] font-bold text-[#131b2e] tabular-nums">42</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 bg-white border border-[#E2E8F0] px-2.5 py-1.5 rounded-xl shadow-sm shrink-0">
+              <span class="material-symbols-outlined text-[#006c49] text-[16px]">currency_rupee</span>
+              <div class="flex flex-col">
+                <span class="text-[9px] font-semibold text-[#424752] uppercase">Cash Bag</span>
+                <span id="statCash" class="font-mono text-[13px] font-bold text-[#006c49] tabular-nums">₹1,280</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 bg-white border border-[#E2E8F0] px-2.5 py-1.5 rounded-xl shadow-sm shrink-0">
+              <span class="material-symbols-outlined text-amber-600 text-[16px]">woman</span>
+              <div class="flex flex-col">
+                <span class="text-[9px] font-semibold text-[#424752] uppercase">Shakti</span>
+                <span id="statShakti" class="font-mono text-[13px] font-bold text-[#131b2e] tabular-nums">14</span>
+              </div>
+            </div>
+          </div>
+          <button id="openSheetBtn" type="button" class="text-[12px] font-bold text-[#0056B3] uppercase shrink-0 px-2.5 py-2 bg-white border border-[#E2E8F0] rounded-xl shadow-sm hover:bg-blue-50">
+            Roster ›
+          </button>
+        </section>
+
+        <!-- SECTION 5: ERGONOMIC BOTTOM THUMB COCKPIT DOCK -->
+        <section class="bg-white border border-[#E2E8F0] rounded-2xl p-3 flex flex-col items-center justify-center gap-2 shadow-md">
+          <div class="w-full flex items-center justify-between px-1">
+            <button id="quickTwentyBtn" type="button" class="h-14 px-3 bg-[#F4F7FB] border border-[#E2E8F0] hover:bg-blue-50 active:scale-95 transition-all rounded-xl flex flex-col items-center justify-center min-w-[80px]">
+              <span class="font-mono text-[14px] text-[#006c49] font-bold">+1 Adult</span>
+              <span class="text-[10px] font-semibold text-[#424752] uppercase">Quick Tkt</span>
+            </button>
+
+            <div class="flex flex-col items-center relative -top-2">
+              <button id="masterVoiceMicBtn" type="button" class="w-16 h-16 rounded-full bg-gradient-to-br from-[#0056B3] to-[#003f87] text-white flex items-center justify-center shadow-lg shadow-blue-600/30 active:scale-90 transition-transform relative ring-4 ring-amber-400/40">
+                <span id="micPingRing" class="hidden absolute inset-0 rounded-full bg-[#0056B3]/30 animate-ping"></span>
+                <span id="micIcon" class="material-symbols-outlined text-[32px]" style="font-variation-settings:'FILL' 1;">mic</span>
+              </button>
+              <span id="micLabel" class="text-[10px] font-bold text-[#424752] uppercase mt-1">Tap To Speak</span>
+            </div>
+
+            <button id="quickShaktiBtn" type="button" class="h-14 px-3 bg-[#F4F7FB] border border-[#E2E8F0] hover:bg-blue-50 active:scale-95 transition-all rounded-xl flex flex-col items-center justify-center min-w-[80px]">
+              <span class="font-mono text-[13px] text-[#0056B3] font-bold">SHAKTI</span>
+              <span class="text-[10px] font-semibold text-[#424752] uppercase">+1 Free Pass</span>
+            </button>
+          </div>
+          <div class="w-full flex items-center justify-between pt-1.5 border-t border-[#E2E8F0] text-[11px] text-[#424752] px-1">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="posStatusText">Gemini Audio + 3.8 TTS Active</span>
+            </span>
+            <div class="flex items-center gap-2.5">
+              <button id="openPassScanDockBtn" type="button" class="text-[#0056B3] hover:underline uppercase text-[10px] font-bold">
+                Pass Scan
+              </button>
+              <button id="muteCopilotBtn" type="button" class="text-emerald-700 hover:underline uppercase text-[10px] font-bold">
+                Voice: ON
+              </button>
+              <button id="openDisambigTestBtn" type="button" class="text-[#0056B3] hover:underline uppercase text-[10px] font-bold">
+                Drawer
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW 2: STAGES TAB -->
+      <div id="viewStages" class="hidden flex-col gap-3">
+        <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm">
+          <h2 class="font-headline text-[18px] font-bold text-[#131b2e]">BMTC 500D · Stage Roster</h2>
+          <p class="text-[12px] text-[#424752] mt-0.5">Tap any stop to set the bus Current Boarding Stage.</p>
+          <div id="stagesList" class="mt-3 flex flex-col gap-2"></div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: AUDIT TAB -->
+      <div id="viewAudit" class="hidden flex-col gap-3">
+        <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-[18px] font-bold text-[#131b2e]">Shift Ticket Audit</h2>
+            <span id="auditSummaryBadge" class="px-2.5 py-1 rounded-full bg-blue-50 text-[#0056B3] font-mono text-[11px] font-bold tabular-nums">42 Tickets</span>
+          </div>
+          <div id="auditTicketsList" class="mt-3 flex flex-col gap-2"></div>
+        </div>
+      </div>
+
+      <!-- VIEW 4: CONFIG TAB -->
+      <div id="viewConfig" class="hidden flex-col gap-3">
+        <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+          <h2 class="font-headline text-[18px] font-bold text-[#131b2e]">Gemini 4 AI Stack</h2>
+          <div class="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-3 text-[13px] space-y-1.5">
+            <div class="flex justify-between"><span class="text-[#424752]">Multimodal Audio &amp; Parser</span><span class="font-mono font-bold text-[#0056B3]">gemini-4-hydrogen</span></div>
+            <div class="flex justify-between"><span class="text-[#424752]">Calibrated Gate</span><span class="font-mono font-bold text-[#006c49]">gemini-decision-1 (v1beta)</span></div>
+            <div class="flex justify-between"><span class="text-[#424752]">Spoken Reply (TTS)</span><span class="font-mono font-bold text-amber-700">gemini-3.8-flash-lite-tts</span></div>
+            <div class="flex justify-between"><span class="text-[#424752]">Live WS Stream</span><span class="font-mono font-bold text-[#0056B3]">gemini-3.8-live</span></div>
+            <div class="flex justify-between"><span class="text-[#424752]">Fare Arithmetic</span><span class="font-mono font-bold text-[#131b2e]">Deterministic BMTC Matrix</span></div>
+            <div class="flex justify-between"><span class="text-[#424752]">Human-in-the-Loop</span><span class="font-mono font-bold text-emerald-700">Enforced (Confirm Required)</span></div>
+          </div>
+          <p class="text-[12px] text-[#424752]">API keys stay exclusively in the backend <code>.env</code> and are never sent to the browser.</p>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- SLIDE-UP VOICE DISAMBIGUATION & RECENT TICKETS DRAWER (BMTC Daylight) -->
+    <div id="disambigOverlay" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-[#131b2e]/40 backdrop-blur-sm">
+      <div class="w-full max-w-md bg-white rounded-t-3xl shadow-2xl flex flex-col max-h-[86dvh] border-t border-[#c2c6d4]/50">
+        <!-- Drag Pill & Header -->
+        <div class="w-full flex flex-col items-center pt-2.5 pb-3 px-4 border-b border-[#E2E8F0]">
+          <div class="w-12 h-1.5 bg-[#c2c6d4]/70 rounded-full mb-3"></div>
+          <div class="w-full flex items-center justify-between">
+            <div class="h-7 px-2.5 bg-[#0056B3]/10 rounded-full flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[#0056B3] text-[16px]" style="font-variation-settings:'FILL' 1;">graphic_eq</span>
+              <span class="text-[11px] font-bold text-[#0056B3] uppercase">Voice Assist · Route 500D</span>
+            </div>
+            <button id="closeDrawerBtn" type="button" aria-label="Dismiss Sheet" class="w-9 h-9 rounded-full bg-[#f2f3ff] hover:bg-[#eaedff] text-[#424752] flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Drawer Scrollable Body -->
+        <div class="px-4 py-3 space-y-4 overflow-y-auto flex-1">
+          <!-- AMBIGUITY ALERT CARD -->
+          <div id="disambigAlertCard" class="bg-[#ffddb8]/35 border border-[#ffb95f]/70 p-3.5 rounded-xl flex flex-col gap-3 relative overflow-hidden">
+            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#ffb95f]"></div>
+            <div class="flex items-center justify-between pl-1">
+              <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#ffddb8] text-[#653e00]">
+                <span class="material-symbols-outlined text-[16px]">warning</span>
+                <span id="drawerConfText" class="text-[11px] font-bold uppercase tabular-nums">64% Low Confidence · Verify</span>
+              </div>
+              <span class="text-[11px] font-semibold text-[#424752]">gemini-decision-1</span>
+            </div>
+
+            <div class="bg-white border border-[#E2E8F0] p-2.5 rounded-lg flex items-center gap-2 shadow-sm">
+              <span class="material-symbols-outlined text-[#0056B3] text-[20px] shrink-0" style="font-variation-settings:'FILL' 1;">mic</span>
+              <span id="drawerTranscript" class="text-[14px] text-[#131b2e] font-medium italic truncate">“Marathahalli... ondu full, ondu half”</span>
+            </div>
+
+            <div class="pl-1">
+              <span class="text-[10px] font-bold text-[#424752] uppercase">Target Resolution</span>
+              <h2 class="font-headline text-[19px] font-bold text-[#131b2e] leading-tight mt-0.5">Select Destination Stop</h2>
+            </div>
+
+            <div id="disambigOptionsContainer" class="grid grid-cols-1 gap-2.5"></div>
+          </div>
+
+          <!-- RECENTLY ISSUED TICKETS -->
+          <div class="flex items-center gap-2 pt-1">
+            <span class="text-[11px] font-bold text-[#424752] uppercase">Recently Issued Tickets</span>
+            <div class="flex-1 h-px bg-[#E2E8F0]"></div>
+          </div>
+          <div id="drawerTicketsList" class="space-y-2"></div>
+        </div>
+
+        <!-- Sticky Dismiss Action -->
+        <div class="px-4 pt-2 pb-4 bg-white border-t border-[#E2E8F0]">
+          <button id="dismissDrawerFooterBtn" type="button" class="w-full h-12 bg-[#e2e7ff] hover:bg-[#dae2fd] text-[#003f87] font-bold text-[13px] uppercase tracking-wide rounded-xl flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[20px]">keyboard_double_arrow_down</span>
+            <span>Dismiss &amp; Resume Copilot</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT FARE MODAL -->
+    <div id="editModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#131b2e]/40 backdrop-blur-sm px-4">
+      <div class="w-full max-w-sm bg-white rounded-2xl p-4 shadow-2xl border border-[#E2E8F0] flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-headline text-[17px] font-bold text-[#131b2e]">Edit Pending Ticket</h3>
+          <button id="closeEditModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+        <div class="space-y-2.5 text-[13px]">
+          <label class="block">
+            <span class="text-[11px] font-bold text-[#424752] uppercase">Destination Stage</span>
+            <select id="editDestSelect" class="mt-1 w-full rounded-xl border-[#E2E8F0] text-[14px]"></select>
+          </label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="block">
+              <span class="text-[11px] font-bold text-[#424752] uppercase">Adults</span>
+              <input id="editAdultInput" type="number" min="0" max="20" class="mt-1 w-full rounded-xl border-[#E2E8F0] font-mono font-bold" />
+            </label>
+            <label class="block">
+              <span class="text-[11px] font-bold text-[#424752] uppercase">Child/Half</span>
+              <input id="editChildInput" type="number" min="0" max="20" class="mt-1 w-full rounded-xl border-[#E2E8F0] font-mono font-bold" />
+            </label>
+            <label class="block">
+              <span class="text-[11px] font-bold text-[#424752] uppercase">Shakti</span>
+              <input id="editShaktiInput" type="number" min="0" max="20" class="mt-1 w-full rounded-xl border-[#E2E8F0] font-mono font-bold" />
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block">
+              <span class="text-[11px] font-bold text-[#424752] uppercase">Payment</span>
+              <select id="editPaymentSelect" class="mt-1 w-full rounded-xl border-[#E2E8F0] text-[14px]">
+                <option value="cash">Cash</option>
+                <option value="upi">UPI QR</option>
+              </select>
+            </label>
+            <label class="block">
+              <span class="text-[11px] font-bold text-[#424752] uppercase">Cash Given (₹)</span>
+              <input id="editCashInput" type="number" min="0" max="5000" placeholder="e.g. 100" class="mt-1 w-full rounded-xl border-[#E2E8F0] font-mono font-bold" />
+            </label>
+          </div>
+        </div>
+        <button id="saveEditBtn" type="button" class="w-full h-11 rounded-xl bg-[#0056B3] hover:bg-[#003f87] text-white font-bold uppercase text-[13px]">
+          Apply Changes
+        </button>
+      </div>
+    </div>
+
+    <!-- BMTC 82mm THERMAL TICKET RECEIPT MODAL -->
+    <div id="receiptModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#131b2e]/55 backdrop-blur-sm px-4">
+      <div class="w-full max-w-[330px] flex flex-col gap-3">
+        <!-- Thermal Paper Stub -->
+        <div class="bg-[#FFFDF7] text-[#111827] rounded-xl shadow-2xl border border-slate-300 overflow-hidden font-mono relative">
+          <!-- Top Sawtooth / Perforation Bar -->
+          <div class="h-2 bg-[repeating-linear-gradient(90deg,#e2e8f0_0,#e2e8f0_6px,transparent_6px,transparent_12px)] opacity-70"></div>
+          <div class="px-5 py-4 text-[12px] leading-snug space-y-2.5">
+            <div class="text-center border-b border-dashed border-slate-400 pb-2.5">
+              <div class="text-[11px] font-bold tracking-wider text-[#0056B3]">ಬೆಂಗಳೂರು ಮಹಾನಗರ ಸಾರಿಗೆ ಸಂಸ್ಥೆ</div>
+              <div class="text-[14px] font-extrabold tracking-tight">BMTC · NAMMATICKET</div>
+              <div class="text-[10px] text-slate-600">DEPOT-27 · POS #412 · TRIP R-335E</div>
+            </div>
+
+            <div class="flex justify-between text-[11px]">
+              <span id="rcptTicketId" class="font-extrabold text-[13px]">#BMTC-9843</span>
+              <span id="rcptTime" class="text-slate-600">12:25 PM</span>
+            </div>
+
+            <div class="bg-slate-100/90 border border-slate-300 rounded-lg p-2.5 text-center">
+              <div class="text-[10px] text-slate-500 uppercase">Route 500D · Outer Ring Road</div>
+              <div id="rcptStops" class="text-[13px] font-extrabold mt-0.5">Agara Junction → Marathahalli</div>
+              <div id="rcptStages" class="text-[10px] text-slate-600 mt-0.5">5 Stages · Verified</div>
+            </div>
+
+            <div id="rcptItems" class="border-y border-dashed border-slate-400 py-2 space-y-1 text-[11px]"></div>
+
+            <div class="flex items-baseline justify-between pt-0.5">
+              <span class="text-[12px] font-bold">TOTAL FARE</span>
+              <span id="rcptTotal" class="text-[22px] font-extrabold text-[#006c49] tabular-nums">₹40.00</span>
+            </div>
+            <div id="rcptPaymentLine" class="text-[11px] text-slate-700 flex justify-between"></div>
+
+            <!-- Deterministic Barcode SVG -->
+            <div class="pt-2 border-t border-dashed border-slate-400 flex flex-col items-center">
+              <svg id="rcptBarcode" class="w-full h-10" viewBox="0 0 220 40" preserveAspectRatio="none" aria-label="Ticket barcode"></svg>
+              <div id="rcptFooterNote" class="text-[9px] text-slate-500 mt-1 text-center">
+                AI CONFIDENCE 96% · NON-TRANSFERABLE · SAFE JOURNEY
+              </div>
+            </div>
+          </div>
+          <div class="h-2 bg-[repeating-linear-gradient(90deg,#e2e8f0_0,#e2e8f0_6px,transparent_6px,transparent_12px)] opacity-70"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="printReceiptBtn" type="button" class="h-11 rounded-xl bg-white text-[#131b2e] font-bold text-[12px] uppercase shadow-md flex items-center justify-center gap-1.5 hover:bg-slate-50">
+            <span class="material-symbols-outlined text-[18px] text-[#0056B3]">print</span>
+            <span>Reprint POS</span>
+          </button>
+          <button id="closeReceiptBtn" type="button" class="h-11 rounded-xl bg-[#006c49] hover:bg-emerald-700 text-white font-bold text-[12px] uppercase shadow-md">
+            Done · Next
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DYNAMIC UPI QR PAYMENT MODAL (SANDBOX DEMO) -->
+    <div id="upiModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#131b2e]/55 backdrop-blur-sm px-4">
+      <div class="w-full max-w-[340px] bg-white rounded-2xl p-5 shadow-2xl border border-[#E2E8F0] flex flex-col items-center gap-3">
+        <div class="w-full flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-[#0056B3] text-white font-mono text-[11px] font-bold">BMTC UPI</span>
+            <span class="font-headline text-[16px] font-bold text-[#131b2e]">Dynamic QR</span>
+          </div>
+          <button id="closeUpiModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        <!-- Explicit Security & Sandbox Transparency Banner -->
+        <div class="w-full bg-amber-50 border border-amber-300 rounded-xl px-3 py-1.5 flex items-center justify-center gap-1.5 text-amber-900">
+          <span class="material-symbols-outlined text-[15px]">shield</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider">DEMO SANDBOX QR · SIMULATED (NO REAL CHARGE)</span>
+        </div>
+
+        <div class="text-center">
+          <div id="upiAmountText" class="font-mono text-[32px] font-extrabold text-[#0056B3] leading-none tabular-nums">₹30.00</div>
+          <div id="upiRouteText" class="text-[12px] text-[#424752] mt-1 font-medium">500D · Agara Junction → Hebbal</div>
+        </div>
+
+        <!-- Crisp Deterministic Simulated QR SVG -->
+        <div class="p-3 bg-[#F4F7FB] border-2 border-[#0056B3]/25 rounded-2xl shadow-inner">
+          <svg id="upiQrSvg" class="w-40 h-40 bg-white rounded-lg p-1.5" viewBox="0 0 21 21" shape-rendering="crispEdges" aria-label="Simulated BMTC UPI QR code"></svg>
+        </div>
+
+        <div class="w-full bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 text-center">
+          <div class="font-mono text-[11px] font-bold text-[#0056B3] truncate" id="upiVpaText">demo.500d@nammaticket.sandbox</div>
+          <div class="text-[10px] text-[#424752] mt-0.5">Fake Sandbox Handle — Not a real bank / NPCI UPI ID</div>
+        </div>
+
+        <button id="confirmUpiPaidBtn" type="button" class="w-full h-12 rounded-xl bg-[#006c49] hover:bg-emerald-700 text-white font-headline text-[14px] font-bold uppercase tracking-wide flex items-center justify-center gap-1.5 shadow-md">
+          <span class="material-symbols-outlined text-[20px]">verified</span>
+          <span>Confirm Demo Payment · Issue</span>
+        </button>
+        <button id="switchToCashBtn" type="button" class="w-full h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#131b2e] text-[12px] font-bold uppercase">
+          Switch Back to Cash
+        </button>
+      </div>
+    </div>
+
+    <!-- NON-PII BMTC PASS VISION CHECK + AADHAAR PRIVACY SHIELD MODAL -->
+    <div id="passVerifyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#131b2e]/55 backdrop-blur-sm px-4">
+      <div class="w-full max-w-[360px] bg-white rounded-2xl p-4 shadow-2xl border border-[#E2E8F0] flex flex-col gap-3 max-h-[88dvh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-[#0056B3] text-white font-mono text-[10px] font-bold uppercase">BMTC PASS</span>
+            <h3 class="font-headline text-[16px] font-bold text-[#131b2e]">Pass Check &amp; Privacy Shield</h3>
+          </div>
+          <button id="closePassModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5 text-[#003f87] text-[10px] font-semibold">
+          <span class="material-symbols-outlined text-[15px] shrink-0">shield</span>
+          <span>PRIVACY SHIELD (UIDAI/DPDP): Non-PII BMTC Daily/Student passes only. Aadhaar &amp; Govt IDs are auto-blocked — verify Shakti visually only.</span>
+        </div>
+
+        <!-- Preview Canvas / Uploaded Image -->
+        <div class="w-full rounded-xl border border-[#E2E8F0] bg-[#F4F7FB] overflow-hidden flex items-center justify-center min-h-[140px] relative">
+          <img id="passPreviewImg" alt="Pass preview" class="hidden w-full max-h-44 object-contain" />
+          <div id="passPreviewPlaceholder" class="text-center p-4 text-[#424752] text-[12px]">
+            <span class="material-symbols-outlined text-[32px] text-[#0056B3] block mb-1">badge</span>
+            Scan a non-PII BMTC Daily/Student pass or test the Privacy Shield below
+          </div>
+        </div>
+
+        <!-- Capture / Upload + Synthetic Demo Card Buttons -->
+        <input id="passFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+        <button id="snapPassBtn" type="button" class="w-full h-11 rounded-xl bg-[#0056B3] hover:bg-[#003f87] text-white font-bold text-[12px] uppercase flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+          <span>Snap / Upload BMTC Pass</span>
+        </button>
+
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="demoClearPassBtn" type="button" class="h-10 px-1 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 text-[10px] font-bold leading-tight">
+            Clear BMTC Pass
+          </button>
+          <button id="demoBlurryPassBtn" type="button" class="h-10 px-1 rounded-xl bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-900 text-[10px] font-bold leading-tight">
+            Blurry Pass
+          </button>
+          <button id="demoPiiBlockBtn" type="button" class="h-10 px-1 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-red-800 text-[10px] font-bold leading-tight">
+            Test Govt ID Block
+          </button>
+        </div>
+
+        <!-- Live gemini-decision-1 Result Panel -->
+        <div id="passResultBox" class="hidden rounded-xl border p-3 text-[12px] space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span id="passResultBadge" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase">CHECKING...</span>
+            <span id="passResultConf" class="font-mono text-[11px] font-bold tabular-nums">--%</span>
+          </div>
+          <p id="passResultSummary" class="text-[#131b2e] font-medium leading-snug"></p>
+          <div id="passResultMeta" class="text-[10px] text-[#424752] font-mono"></div>
+        </div>
+
+        <!-- Human-in-the-Loop Conductor Decision Buttons -->
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="approveShaktiBtn" type="button" class="h-11 rounded-xl bg-[#006c49] hover:bg-emerald-700 text-white font-bold text-[12px] uppercase">
+            Confirm Valid Pass
+          </button>
+          <button id="rejectShaktiBtn" type="button" class="h-11 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 font-bold text-[12px] uppercase">
+            Charge Adult Fare
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#131b2e] text-white text-[12px] font-semibold px-4 py-2 rounded-full shadow-lg"></div>
+
+    <!-- CLEAN WHITE BOTTOM TAB BAR -->
+    <nav class="fixed bottom-0 w-full max-w-md z-40 pb-safe bg-white/95 backdrop-blur-xl border-t border-[#E2E8F0] shadow-[0_-2px_10px_rgba(19,27,46,0.04)]">
+      <div class="flex items-center justify-around h-16 px-2">
+        <button type="button" data-tab="copilot" class="nav-tab flex-1 flex flex-col items-center justify-center h-12 rounded-xl text-[#0056B3] bg-blue-50">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1;">mic</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider mt-0.5">Copilot</span>
+        </button>
+        <button type="button" data-tab="stages" class="nav-tab flex-1 flex flex-col items-center justify-center h-12 rounded-xl text-[#424752] hover:text-[#0056B3]">
+          <span class="material-symbols-outlined text-[22px]">alt_route</span>
+          <span class="text-[10px] font-semibold uppercase tracking-wider mt-0.5">Stages</span>
+        </button>
+        <button type="button" data-tab="audit" class="nav-tab flex-1 flex flex-col items-center justify-center h-12 rounded-xl text-[#424752] hover:text-[#0056B3]">
+          <span class="material-symbols-outlined text-[22px]">receipt_long</span>
+          <span class="text-[10px] font-semibold uppercase tracking-wider mt-0.5">Audit</span>
+        </button>
+        <button type="button" data-tab="config" class="nav-tab flex-1 flex flex-col items-center justify-center h-12 rounded-xl text-[#424752] hover:text-[#0056B3]">
+          <span class="material-symbols-outlined text-[22px]">tune</span>
+          <span class="text-[10px] font-semibold uppercase tracking-wider mt-0.5">Config</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const state = {
+      stages: [],
+      currentStageId: "agara_junction",
+      recentTickets: [],
+      shift: null,
+      speechLangs: ["KN/EN/HI", "EN-IN", "KN-IN", "HI-IN"],
+      speechLangIdx: 0,
+      isListening: false,
+      mediaRecorder: null,
+      mediaStream: null,
+      audioChunks: [],
+      autoStopTimer: null,
+      voiceReplyEnabled: true,
+      lastSpokenText: "2 adult, 1 Shakti free pass to Marathahalli Bridge. Total 40 rupees, return 60 rupees.",
+      lastAudioDataUrl: null,
+      activeAudio: null,
+      draft: {
+        boarding_stage_id: "agara_junction",
+        destination_stage_id: "marathahalli_bridge",
+        adult_count: 2,
+        child_count: 0,
+        shakti_pass_count: 1,
+        payment_method: "cash",
+        cash_tendered: 100,
+        confidence_pct: 96,
+        gateReason: "High calibrated confidence — ready for 1-tap conductor confirmation.",
+        requiresSheet: false,
+        disambiguationOptions: [],
+        fare: null
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 2400);
+    }
+
+    function setEqualizer(active) {
+      document.querySelectorAll("#eqBars .eq-bar").forEach((bar) => {
+        bar.classList.toggle("eq-paused", !active);
+      });
+      $("micPingRing").classList.toggle("hidden", !active);
+      $("micIcon").textContent = active ? "graphic_eq" : "mic";
+      $("micLabel").textContent = active ? "Listening..." : "Tap To Speak";
+    }
+
+    async function loadRouteState() {
+      const res = await fetch("/api/route");
+      const data = await res.json();
+      state.stages = data.stages;
+      state.shift = data.shift;
+      state.recentTickets = data.recent_tickets;
+      renderStageHeader();
+      renderStagesList();
+      renderShiftStats();
+      renderTicketsLists();
+      await recalcDraft();
+    }
+
+    async function recalcDraft() {
+      const res = await fetch("/api/tickets/resolve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          boarding_stage_id: state.currentStageId,
+          destination_stage_id: state.draft.destination_stage_id,
+          adult_count: state.draft.adult_count,
+          child_count: state.draft.child_count,
+          shakti_pass_count: state.draft.shakti_pass_count,
+          payment_method: state.draft.payment_method,
+          cash_tendered: state.draft.cash_tendered
+        })
+      });
+      if (!res.ok) return;
+      state.draft.fare = await res.json();
+      renderPendingCard();
+    }
+
+    function renderStageHeader() {
+      const idx = state.stages.findIndex((s) => s.stage_id === state.currentStageId);
+      const current = state.stages[idx] || state.stages[0];
+      const next = state.stages[idx + 1] || state.stages[state.stages.length - 1];
+      if (!current) return;
+      $("currentStageName").textContent = current.name;
+      $("nextStageText").textContent = next && next.stage_id !== current.stage_id ? next.name : "Terminal";
+    }
+
+    function renderShiftStats() {
+      if (!state.shift) return;
+      $("statTickets").textContent = state.shift.tickets_issued;
+      $("statCash").textContent = `₹${state.shift.cash_collected.toLocaleString("en-IN")}`;
+      $("statShakti").textContent = state.shift.shakti_passes;
+      $("auditSummaryBadge").textContent = `${state.shift.tickets_issued} Tickets · ₹${state.shift.cash_collected.toLocaleString("en-IN")}`;
+    }
+
+    function renderPendingCard() {
+      const f = state.draft.fare;
+      if (!f) return;
+
+      $("draftBoarding").textContent = f.boarding_stage.name;
+      $("draftDestination").textContent = f.destination_stage.name;
+      $("draftStages").textContent = `${f.stages_traveled} Stage${f.stages_traveled > 1 ? "s" : ""}`;
+      $("draftDistance").textContent = `${f.distance_km} km`;
+      $("draftTotalFare").textContent = `₹${f.total_fare}`;
+      $("issueBtnLabel").textContent = `ISSUE TICKET · ₹${f.total_fare}`;
+
+      const badge = $("confidenceBadge");
+      const lowConf = state.draft.confidence_pct < 75 || state.draft.requiresSheet;
+      if (lowConf) {
+        badge.className = "flex items-center gap-1 bg-amber-50 border border-amber-300 text-amber-900 px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums";
+        badge.innerHTML = `<span class="material-symbols-outlined text-[14px]">warning</span><span>${state.draft.confidence_pct}% VERIFY</span>`;
+      } else {
+        badge.className = "flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums";
+        badge.innerHTML = `<span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">check_circle</span><span>${state.draft.confidence_pct}% AI CONFIDENCE</span>`;
+      }
+
+      const rows = [];
+      if (f.adult_count > 0) {
+        rows.push(`
+          <div class="flex items-center justify-between bg-[#F8FAFC] border border-[#E2E8F0] p-3 rounded-xl">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-lg bg-blue-50 text-[#0056B3] flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">group</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-[15px] text-[#131b2e] font-bold">${f.adult_count}× Adult Passenger</span>
+                <span class="text-[12px] text-[#424752]">₹${f.adult_unit_fare} standard fare / person</span>
+              </div>
+            </div>
+            <span class="font-mono text-[22px] font-extrabold text-[#131b2e] tabular-nums">₹${f.adult_count * f.adult_unit_fare}</span>
+          </div>
+        `);
+      }
+      if (f.child_count > 0) {
+        rows.push(`
+          <div class="flex items-center justify-between bg-[#F8FAFC] border border-[#E2E8F0] p-3 rounded-xl">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">child_care</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-[15px] text-[#131b2e] font-bold">${f.child_count}× Child / Half Ticket</span>
+                <span class="text-[12px] text-[#424752]">₹${f.child_unit_fare} half fare / person</span>
+              </div>
+            </div>
+            <span class="font-mono text-[22px] font-extrabold text-[#131b2e] tabular-nums">₹${f.child_count * f.child_unit_fare}</span>
+          </div>
+        `);
+      }
+      if (f.shakti_pass_count > 0) {
+        const verifiedTag = state.draft.shaktiVerified
+          ? `<span class="bg-emerald-600 px-1.5 py-0.5 rounded text-[9px] font-bold text-white uppercase">Visual Glance ✓</span>`
+          : `<button type="button" onclick="confirmShaktiVisualGlance()" class="bg-[#006c49] hover:bg-emerald-700 px-2 py-0.5 rounded text-[10px] font-bold text-white uppercase flex items-center gap-0.5"><span class="material-symbols-outlined text-[12px]">visibility</span>Visual Glance ✓</button>`;
+        rows.push(`
+          <div class="flex items-center justify-between bg-emerald-50/60 border border-emerald-200 p-3 rounded-xl">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-lg bg-emerald-100 text-[#006c49] flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">woman</span>
+              </div>
+              <div class="flex flex-col">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[15px] text-[#006c49] font-bold">${f.shakti_pass_count}× Shakti Free Pass</span>
+                  ${verifiedTag}
+                </div>
+                <span class="text-[11px] text-[#424752]">Physical glance only · No Aadhaar scan (UIDAI/DPDP)</span>
+              </div>
+            </div>
+            <span class="font-mono text-[22px] font-extrabold text-[#006c49] tabular-nums">₹0</span>
+          </div>
+        `);
+      }
+      $("passengerRows").innerHTML = rows.join("");
+
+      const changeRow = $("changeDueRow");
+      const modeBtn = $("togglePaymentModeBtn");
+      if (f.payment_method === "upi") {
+        changeRow.className = "bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2";
+        $("cashTenderedText").textContent = "UPI QR Dynamic";
+        modeBtn.textContent = "Cash";
+        $("changeDuePill").className = "bg-[#0056B3] text-white px-2.5 py-1 rounded-md font-mono text-[13px] font-bold tabular-nums";
+        $("changeDuePill").textContent = `Collect ₹${f.total_fare}`;
+        $("issueBtnLabel").textContent = f.total_fare > 0 ? `SHOW UPI QR · ₹${f.total_fare}` : "ISSUE FREE PASS · ₹0";
+      } else if (f.cash_tendered !== null && f.cash_tendered >= f.total_fare) {
+        changeRow.className = "bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2";
+        $("cashTenderedText").textContent = `Cash ₹${f.cash_tendered}`;
+        modeBtn.textContent = "UPI QR";
+        $("changeDuePill").className = "bg-amber-500 text-white px-2.5 py-1 rounded-md font-mono text-[13px] font-bold shadow-sm tabular-nums";
+        $("changeDuePill").textContent = `Return ₹${f.change_due}`;
+      } else {
+        changeRow.className = "bg-slate-100 border border-[#E2E8F0] rounded-lg px-3 py-2 flex items-center justify-between gap-2";
+        $("cashTenderedText").textContent = "Cash Payment";
+        modeBtn.textContent = "UPI QR";
+        $("changeDuePill").className = "bg-[#006c49] text-white px-2.5 py-1 rounded-md font-mono text-[13px] font-bold tabular-nums";
+        $("changeDuePill").textContent = `Exact ₹${f.total_fare}`;
+      }
+    }
+
+    function renderTicketCardHTML(t) {
+      const parts = [];
+      if (t.adult_count) parts.push(`${t.adult_count}x Adult`);
+      if (t.child_count) parts.push(`${t.child_count}x Child`);
+      if (t.shakti_pass_count) parts.push(`${t.shakti_pass_count}x Shakti`);
+      const payLabel = t.total_fare === 0
+        ? "ID Verified"
+        : t.payment_method === "upi"
+          ? "UPI QR"
+          : t.cash_tendered
+            ? `Cash (Rec: ₹${t.cash_tendered}, Ret: ₹${t.change_due})`
+            : "Cash";
+
+      return `
+        <div class="bg-[#f2f3ff] border border-[#c2c6d4]/60 p-3 rounded-xl flex flex-col gap-1.5 ${t.voided ? "opacity-50 line-through" : ""}">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded bg-[#6cf8bb]/50 text-[#00714d] font-mono text-[11px] font-bold">${t.ticket_id}</span>
+              <span class="text-[11px] text-[#424752]">${t.issued_at}${t.voided ? " · VOID" : ""}</span>
+            </div>
+            <div class="font-mono text-[14px] font-bold text-[#006c49] tabular-nums">
+              ${t.total_fare === 0 ? '<span class="px-2 py-0.5 rounded bg-[#6cf8bb] text-[#00714d] text-[10px]">GOVT PAID</span>' : `₹${t.total_fare}.00`}
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[14px] font-semibold text-[#131b2e] truncate">${t.boarding_name} → ${t.destination_name}</div>
+              <div class="text-[12px] text-[#424752]">${parts.join(" + ")} · ${payLabel}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openReceiptById('${t.ticket_id}')" class="h-8 px-2.5 rounded-lg bg-white border border-[#c2c6d4] hover:bg-blue-50 text-[11px] font-bold flex items-center gap-1">
+                <span class="material-symbols-outlined text-[15px]">print</span>Print
+              </button>
+              ${!t.voided ? `<button type="button" onclick="voidTicket('${t.ticket_id}')" class="h-8 px-2 rounded-lg bg-[#ffdad6] text-[#93000a] flex items-center justify-center" title="Void ticket"><span class="material-symbols-outlined text-[15px]">cancel</span></button>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTicketsLists() {
+      const html = state.recentTickets.map(renderTicketCardHTML).join("");
+      $("drawerTicketsList").innerHTML = html;
+      $("auditTicketsList").innerHTML = html;
+    }
+
+    function renderStagesList() {
+      $("stagesList").innerHTML = state.stages.map((s) => {
+        const active = s.stage_id === state.currentStageId;
+        return `
+          <button type="button" onclick="selectBoardingStage('${s.stage_id}')" class="w-full text-left p-3 rounded-xl border flex items-center justify-between transition-colors ${active ? "bg-blue-50 border-[#0056B3]" : "bg-[#F8FAFC] border-[#E2E8F0] hover:bg-blue-50/40"}">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded ${active ? "bg-[#0056B3] text-white" : "bg-slate-200 text-[#131b2e]"}">STAGE ${String(s.stage_number).padStart(2, "0")}</span>
+                <span class="font-headline text-[15px] font-bold text-[#131b2e]">${s.name}</span>
+              </div>
+              <div class="text-[12px] text-[#424752] mt-0.5">${s.landmark} · ${s.distance_km} km</div>
+            </div>
+            ${active ? '<span class="material-symbols-outlined text-[#0056B3]">check_circle</span>' : ""}
+          </button>
+        `;
+      }).join("");
+    }
+
+    async function selectBoardingStage(stageId) {
+      state.currentStageId = stageId;
+      renderStageHeader();
+      renderStagesList();
+      await recalcDraft();
+      switchTab("copilot");
+      showToast(`Boarding stage set to ${state.stages.find((s) => s.stage_id === stageId)?.name}`);
+    }
+
+    function openDisambiguationDrawer(showAlert = true) {
+      $("disambigAlertCard").classList.toggle("hidden", !showAlert);
+      $("disambigOverlay").classList.remove("hidden");
+    }
+
+    function closeDisambiguationDrawer() {
+      $("disambigOverlay").classList.add("hidden");
+    }
+
+    function renderDisambiguationOptions(options, transcript, confPct) {
+      $("drawerConfText").textContent = `${confPct}% Low Confidence · Verify`;
+      $("drawerTranscript").textContent = `“${transcript}”`;
+      $("disambigOptionsContainer").innerHTML = options.map((opt, i) => `
+        <button type="button" onclick="chooseDisambiguatedStop('${opt.stage_id}')" class="w-full text-left bg-white border border-[#c2c6d4] hover:border-[#0056B3] p-3.5 rounded-xl flex flex-col gap-1.5 shadow-sm active:scale-[0.99] transition-all">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-headline text-[16px] font-bold text-[#131b2e]">${opt.name}</span>
+                <span class="px-2 py-0.5 rounded ${i === 0 ? "bg-[#6cf8bb]/50 text-[#00714d]" : "bg-[#d7e2ff] text-[#004491]"} text-[10px] font-bold uppercase">STAGE ${String(opt.stage_number).padStart(2, "0")}</span>
+              </div>
+              <span class="text-[12px] text-[#424752] block mt-0.5">${opt.distance_km} km · ${opt.landmark}</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-mono text-[18px] font-bold text-[#006c49] tabular-nums">₹${opt.adult_unit_fare}</span>
+              <span class="text-[11px] text-[#424752] block tabular-nums">Half: ₹${opt.child_unit_fare}</span>
+            </div>
+          </div>
+          <div class="mt-1 w-full h-10 rounded-lg ${i === 0 ? "bg-[#0056B3] text-white" : "bg-[#e2e7ff] text-[#003f87]"} font-bold text-[12px] uppercase tracking-wide flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[17px]">check_circle</span>
+            <span>Select ${opt.name} · Total ₹${opt.estimated_total}</span>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    async function chooseDisambiguatedStop(stageId) {
+      state.draft.destination_stage_id = stageId;
+      state.draft.confidence_pct = 99;
+      state.draft.requiresSheet = false;
+      closeDisambiguationDrawer();
+      await recalcDraft();
+      showToast("Stop confirmed by conductor");
+    }
+
+    function playBase64Audio(base64Data, mimeType = "audio/wav", fallbackText = "") {
+      if (!state.voiceReplyEnabled) return;
+      if (state.activeAudio) {
+        try { state.activeAudio.pause(); } catch {}
+      }
+      if (base64Data) {
+        const dataUrl = `data:${mimeType};base64,${base64Data}`;
+        state.lastAudioDataUrl = dataUrl;
+        const audio = new Audio(dataUrl);
+        state.activeAudio = audio;
+        audio.play().catch(() => speakBrowserFallback(fallbackText));
+      } else if (fallbackText) {
+        speakBrowserFallback(fallbackText);
+      }
+    }
+
+    function speakBrowserFallback(text) {
+      if (!state.voiceReplyEnabled || !text || !window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-IN";
+      utter.rate = 1.05;
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function speakViaBackendTTS(text) {
+      if (!text) return;
+      if (state.lastAudioDataUrl && text === state.lastSpokenText) {
+        const audio = new Audio(state.lastAudioDataUrl);
+        state.activeAudio = audio;
+        audio.play().catch(() => speakBrowserFallback(text));
+        return;
+      }
+      showToast("Synthesizing Gemini 3.8 TTS...");
+      try {
+        const res = await fetch("/api/voice/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+        if (!res.ok) {
+          speakBrowserFallback(text);
+          return;
+        }
+        const data = await res.json();
+        state.lastSpokenText = text;
+        playBase64Audio(data.audio_base64, data.mime_type, text);
+      } catch {
+        speakBrowserFallback(text);
+      }
+    }
+
+    function applyParsedResponse(data) {
+      const f = data.fare_breakdown;
+      const g = data.decision_gate;
+
+      state.draft = {
+        boarding_stage_id: f.boarding_stage.stage_id,
+        destination_stage_id: f.destination_stage.stage_id,
+        adult_count: f.adult_count,
+        child_count: f.child_count,
+        shakti_pass_count: f.shakti_pass_count,
+        payment_method: f.payment_method,
+        cash_tendered: f.cash_tendered,
+        confidence_pct: g.confidence_pct,
+        gateReason: g.reason,
+        requiresSheet: g.requires_disambiguation_sheet,
+        disambiguationOptions: data.disambiguation_options || [],
+        fare: f
+      };
+
+      $("transcriptText").textContent = `“${data.transcript}”`;
+      $("detectedLangBadge").textContent = data.detected_language;
+      $("transcriptMeta").textContent = `${data.parser_model} + ${g.model} · ${g.route_action}`;
+      if (data.spoken_reply_text) {
+        state.lastSpokenText = data.spoken_reply_text;
+        state.lastAudioDataUrl = null;
+      }
+      renderPendingCard();
+
+      if (data.tts_audio_base64) {
+        playBase64Audio(data.tts_audio_base64, data.tts_mime_type || "audio/wav", data.spoken_reply_text || "");
+      } else if (data.spoken_reply_text) {
+        speakBrowserFallback(data.spoken_reply_text);
+      }
+
+      if (g.requires_disambiguation_sheet && data.disambiguation_options?.length) {
+        renderDisambiguationOptions(data.disambiguation_options, data.transcript, g.confidence_pct);
+        openDisambiguationDrawer(true);
+      } else {
+        showToast(`Ready · ${g.confidence_pct}% confidence`);
+      }
+    }
+
+    async function runLiveParse(transcript) {
+      const cleaned = transcript.trim();
+      if (!cleaned) return;
+
+      $("transcriptText").textContent = `“${cleaned}”`;
+      $("transcriptMeta").textContent = "Calling Gemini 4 Hydrogen + Decision 1...";
+      $("parseSubmitBtn").disabled = true;
+      $("parseSubmitBtn").textContent = "...";
+      setEqualizer(true);
+
+      try {
+        const res = await fetch("/api/tickets/parse", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            transcript: cleaned,
+            boarding_stage_id: state.currentStageId,
+            speak_reply: state.voiceReplyEnabled
+          })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: "Parse failed" }));
+          showToast(err.detail || "Gemini API error");
+          $("transcriptMeta").textContent = `Error: ${err.detail || res.status}`;
+          return;
+        }
+        const data = await res.json();
+        applyParsedResponse(data);
+      } finally {
+        $("parseSubmitBtn").disabled = false;
+        $("parseSubmitBtn").textContent = "Parse";
+        setEqualizer(false);
+      }
+    }
+
+    function renderBarcodeSVG(seedText) {
+      let hash = 2166136261;
+      for (let i = 0; i < seedText.length; i++) {
+        hash ^= seedText.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const bars = [];
+      let x = 4;
+      while (x < 214) {
+        hash = Math.imul(hash ^ (x * 31), 16777619);
+        const w = (Math.abs(hash) % 3) + 1;
+        if ((hash & 1) === 0 || x < 14 || x > 202) {
+          bars.push(`<rect x="${x}" y="2" width="${w}" height="36" fill="#111827"/>`);
+        }
+        x += w + ((Math.abs(hash >> 3) % 2) + 1);
+      }
+      $("rcptBarcode").innerHTML = bars.join("");
+    }
+
+    function renderDynamicQrSVG(payload) {
+      const n = 21;
+      let seed = 5381;
+      for (let i = 0; i < payload.length; i++) seed = ((seed << 5) + seed + payload.charCodeAt(i)) >>> 0;
+      const isFinder = (r, c, r0, c0) => {
+        const dr = r - r0, dc = c - c0;
+        if (dr < 0 || dc < 0 || dr > 6 || dc > 6) return null;
+        if (dr === 0 || dr === 6 || dc === 0 || dc === 6) return true;
+        if (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4) return true;
+        return false;
+      };
+      const rects = [];
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          let on = isFinder(r, c, 0, 0);
+          if (on === null) on = isFinder(r, c, 0, n - 7);
+          if (on === null) on = isFinder(r, c, n - 7, 0);
+          if (on === null) {
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            on = ((seed >>> 24) & 1) === 1;
+          }
+          if (on) rects.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="#131b2e"/>`);
+        }
+      }
+      $("upiQrSvg").innerHTML = rects.join("");
+    }
+
+    function showThermalReceipt(ticket) {
+      $("rcptTicketId").textContent = ticket.ticket_id;
+      $("rcptTime").textContent = ticket.issued_at;
+      $("rcptStops").textContent = `${ticket.boarding_name} → ${ticket.destination_name}`;
+      $("rcptStages").textContent = `${ticket.stages_traveled} Stage${ticket.stages_traveled > 1 ? "s" : ""} · BMTC 500D`;
+
+      const lines = [];
+      if (ticket.adult_count) {
+        lines.push(`<div class="flex justify-between"><span>${ticket.adult_count}x ADULT FULL</span><span>INCLUDED</span></div>`);
+      }
+      if (ticket.child_count) {
+        lines.push(`<div class="flex justify-between"><span>${ticket.child_count}x CHILD HALF</span><span>INCLUDED</span></div>`);
+      }
+      if (ticket.shakti_pass_count) {
+        lines.push(`<div class="flex justify-between text-[#006c49] font-bold"><span>${ticket.shakti_pass_count}x SHAKTI PASS (GOVT)</span><span>₹0.00</span></div>`);
+      }
+      $("rcptItems").innerHTML = lines.join("");
+      $("rcptTotal").textContent = `₹${ticket.total_fare}.00`;
+
+      if (ticket.total_fare === 0) {
+        $("rcptPaymentLine").innerHTML = `<span>MODE: SHAKTI SCHEME</span><span class="font-bold text-[#006c49]">ID VERIFIED</span>`;
+      } else if (ticket.payment_method === "upi") {
+        $("rcptPaymentLine").innerHTML = `<span>MODE: UPI QR DYNAMIC</span><span class="font-bold text-[#0056B3]">PAID</span>`;
+      } else if (ticket.cash_tendered) {
+        $("rcptPaymentLine").innerHTML = `<span>CASH: ₹${ticket.cash_tendered}</span><span class="font-bold">RETURN: ₹${ticket.change_due ?? 0}</span>`;
+      } else {
+        $("rcptPaymentLine").innerHTML = `<span>MODE: CASH</span><span class="font-bold">EXACT FARE</span>`;
+      }
+
+      $("rcptFooterNote").textContent = `AI CONFIDENCE ${ticket.confidence_pct || 96}% · NON-TRANSFERABLE · SAFE JOURNEY`;
+      renderBarcodeSVG(`${ticket.ticket_id}-${ticket.total_fare}-${ticket.destination_name}`);
+      $("receiptModal").classList.remove("hidden");
+    }
+
+    function openReceiptById(ticketId) {
+      const found = state.recentTickets.find((t) => t.ticket_id === ticketId);
+      if (found) showThermalReceipt(found);
+    }
+
+    function openUpiModal() {
+      const f = state.draft.fare;
+      if (!f) return;
+      const uri = `upi://pay?pa=demo.500d@nammaticket.sandbox&pn=NammaTicket%20Demo&am=${f.total_fare}&cu=INR&tn=${encodeURIComponent(f.boarding_stage.name + " to " + f.destination_stage.name)}`;
+      $("upiAmountText").textContent = `₹${f.total_fare}.00`;
+      $("upiRouteText").textContent = `500D · ${f.boarding_stage.name} → ${f.destination_stage.name}`;
+      $("upiVpaText").textContent = `demo.500d@nammaticket.sandbox · ₹${f.total_fare}`;
+      renderDynamicQrSVG(uri);
+      $("upiModal").classList.remove("hidden");
+    }
+
+    async function finalizeIssueTicket() {
+      const btn = $("issueTicketBtn");
+      const label = $("issueBtnLabel");
+      btn.disabled = true;
+      label.textContent = "PRINTING TICKET...";
+
+      try {
+        const res = await fetch("/api/tickets/issue", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            boarding_stage_id: state.currentStageId,
+            destination_stage_id: state.draft.destination_stage_id,
+            adult_count: state.draft.adult_count,
+            child_count: state.draft.child_count,
+            shakti_pass_count: state.draft.shakti_pass_count,
+            payment_method: state.draft.payment_method,
+            cash_tendered: state.draft.cash_tendered,
+            confidence_pct: state.draft.confidence_pct
+          })
+        });
+        if (!res.ok) {
+          showToast("Failed to issue ticket");
+          return;
+        }
+        const data = await res.json();
+        state.shift = data.shift;
+        state.recentTickets = data.recent_tickets;
+        renderShiftStats();
+        renderTicketsLists();
+        label.textContent = `PRINTED ${data.ticket.ticket_id}`;
+        showThermalReceipt(data.ticket);
+        setTimeout(() => {
+          renderPendingCard();
+          btn.disabled = false;
+        }, 900);
+      } catch {
+        btn.disabled = false;
+        renderPendingCard();
+      }
+    }
+
+    async function issueTicket() {
+      const f = state.draft.fare;
+      if (f && f.payment_method === "upi" && f.total_fare > 0) {
+        openUpiModal();
+        return;
+      }
+      await finalizeIssueTicket();
+    }
+
+    async function voidTicket(ticketId) {
+      const cleanId = ticketId.replace("#", "");
+      const res = await fetch(`/api/tickets/${encodeURIComponent(cleanId)}/void`, { method: "POST" });
+      if (!res.ok) return;
+      const data = await res.json();
+      state.shift = data.shift;
+      state.recentTickets = data.recent_tickets;
+      renderShiftStats();
+      renderTicketsLists();
+      showToast(`Voided ${ticketId}`);
+    }
+
+    function switchTab(tab) {
+      ["copilot", "stages", "audit", "config"].forEach((name) => {
+        const el = $(`view${name.charAt(0).toUpperCase() + name.slice(1)}`);
+        el.classList.toggle("hidden", name !== tab);
+        el.classList.toggle("flex", name === tab);
+      });
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? "nav-tab flex-1 flex flex-col items-center justify-center h-12 rounded-xl text-[#0056B3] bg-blue-50"
+          : "nav-tab flex-1 flex flex-col items-center justify-center h-12 rounded-xl text-[#424752] hover:text-[#0056B3]";
+      });
+    }
+
+    function pickSupportedAudioMime() {
+      if (!window.MediaRecorder) return "";
+      const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+      for (const mime of candidates) {
+        if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mime)) return mime;
+      }
+      return "";
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const result = String(reader.result || "");
+          resolve(result.split(",")[1] || "");
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function sendRecordedAudio(blob, mimeType) {
+      $("transcriptMeta").textContent = "Uploading raw audio to Gemini 4 Hydrogen...";
+      setEqualizer(true);
+      try {
+        const audioBase64 = await blobToBase64(blob);
+        if (!audioBase64) {
+          showToast("Empty audio clip — tap Mic and speak clearly");
+          return;
+        }
+        const res = await fetch("/api/voice/parse-audio", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            audio_base64: audioBase64,
+            mime_type: mimeType || blob.type || "audio/webm",
+            boarding_stage_id: state.currentStageId,
+            speak_reply: state.voiceReplyEnabled
+          })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: "Voice parse failed" }));
+          showToast(err.detail || "Gemini audio error");
+          $("transcriptMeta").textContent = `Error: ${err.detail || res.status}`;
+          return;
+        }
+        const data = await res.json();
+        $("utteranceInput").value = data.transcript || "";
+        applyParsedResponse(data);
+      } finally {
+        setEqualizer(false);
+      }
+    }
+
+    async function toggleVoiceMic() {
+      // Stop active recording and send to Gemini 4 Hydrogen
+      if (state.isListening && state.mediaRecorder) {
+        clearTimeout(state.autoStopTimer);
+        state.mediaRecorder.stop();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        showToast("Microphone unavailable — type or tap a demo chip");
+        $("utteranceInput").focus();
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mimeType = pickSupportedAudioMime();
+        const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        state.mediaStream = stream;
+        state.mediaRecorder = recorder;
+        state.audioChunks = [];
+        state.isListening = true;
+
+        setEqualizer(true);
+        $("micLabel").textContent = "Tap To Send";
+        $("voiceStreamLabel").textContent = "Recording Multilingual Audio (Tap Mic to Send)...";
+        $("transcriptText").textContent = "“Listening... speak Kannada, Hindi, or English”";
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) state.audioChunks.push(e.data);
+        };
+        recorder.onstop = async () => {
+          state.isListening = false;
+          setEqualizer(false);
+          $("voiceStreamLabel").textContent = "Conductor & Passenger Voice Stream";
+          if (state.mediaStream) {
+            state.mediaStream.getTracks().forEach((t) => t.stop());
+            state.mediaStream = null;
+          }
+          const actualMime = recorder.mimeType || mimeType || "audio/webm";
+          const blob = new Blob(state.audioChunks, { type: actualMime });
+          if (blob.size > 200) {
+            await sendRecordedAudio(blob, actualMime);
+          } else {
+            showToast("Recording too short");
+          }
+        };
+
+        recorder.start();
+        // Auto-stop after 6.5s so conductor never forgets to stop in a busy bus
+        state.autoStopTimer = setTimeout(() => {
+          if (state.isListening && state.mediaRecorder && state.mediaRecorder.state === "recording") {
+            state.mediaRecorder.stop();
+          }
+        }, 6500);
+      } catch (err) {
+        state.isListening = false;
+        setEqualizer(false);
+        showToast("Mic permission denied — use text or demo chips");
+      }
+    }
+
+    // Event bindings
+    $("utteranceForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runLiveParse($("utteranceInput").value);
+    });
+
+    document.querySelectorAll(".demo-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const text = btn.dataset.demo;
+        $("utteranceInput").value = text;
+        runLiveParse(text);
+      });
+    });
+
+    $("issueTicketBtn").addEventListener("click", issueTicket);
+    $("togglePaymentModeBtn").addEventListener("click", async () => {
+      state.draft.payment_method = state.draft.payment_method === "upi" ? "cash" : "upi";
+      await recalcDraft();
+      showToast(state.draft.payment_method === "upi" ? "Switched to Dynamic UPI QR" : "Switched to Cash");
+    });
+    $("closeReceiptBtn").addEventListener("click", () => $("receiptModal").classList.add("hidden"));
+    $("printReceiptBtn").addEventListener("click", () => showToast("Sent to 82mm Bluetooth Thermal POS"));
+    $("closeUpiModalBtn").addEventListener("click", () => $("upiModal").classList.add("hidden"));
+    $("switchToCashBtn").addEventListener("click", async () => {
+      $("upiModal").classList.add("hidden");
+      state.draft.payment_method = "cash";
+      await recalcDraft();
+      showToast("Switched back to Cash");
+    });
+    $("confirmUpiPaidBtn").addEventListener("click", async () => {
+      $("upiModal").classList.add("hidden");
+      await finalizeIssueTicket();
+    });
+    function confirmShaktiVisualGlance() {
+      state.draft.shaktiVerified = true;
+      renderPendingCard();
+      showToast("Shakti residency visually confirmed (zero camera/PII upload)");
+    }
+
+    function openPassVerifyModal() {
+      $("passVerifyModal").classList.remove("hidden");
+    }
+
+    function generateSyntheticPassDataUrl(mode = "clear") {
+      const c = document.createElement("canvas");
+      c.width = 480;
+      c.height = 280;
+      const ctx = c.getContext("2d");
+      if (mode === "blurry") {
+        ctx.filter = "blur(9px)";
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(20, 20, 440, 240);
+        ctx.fillStyle = "#475569";
+        ctx.font = "bold 24px sans-serif";
+        ctx.fillText("BLURRY / UNREADABLE PASS", 60, 145);
+        return c.toDataURL("image/jpeg", 0.7);
+      }
+      if (mode === "pii_govt_id") {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = "#f97316";
+        ctx.fillRect(0, 0, c.width, 28);
+        ctx.fillStyle = "#16a34a";
+        ctx.fillRect(0, 28, c.width, 28);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillText("GOVERNMENT OF INDIA · AADHAAR (SYNTHETIC TEST)", 26, 20);
+        ctx.fillText("PERSONAL GOVERNMENT IDENTITY CARD FORMAT", 44, 48);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 22px monospace";
+        ctx.fillText("XXXX XXXX 0000 (FAKE TEST)", 70, 140);
+        ctx.font = "15px sans-serif";
+        ctx.fillStyle = "#991b1b";
+        ctx.fillText("PRIVACY SHIELD TEST — SHOULD BE BLOCKED", 76, 190);
+        return c.toDataURL("image/jpeg", 0.9);
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#0056B3";
+      ctx.fillRect(0, 0, c.width, 64);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText("BMTC · NON-PII DAILY BUS PASS", 24, 30);
+      ctx.font = "600 14px sans-serif";
+      ctx.fillText("ORDINARY & EXPRESS · VALID TODAY (DEMO)", 24, 52);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 22px monospace";
+      ctx.fillText("PASS NO: BMTC-DAY-500D-DEMO", 28, 120);
+      ctx.font = "16px monospace";
+      ctx.fillStyle = "#334155";
+      ctx.fillText("ZONE: ALL BMTC NON-AC ROUTES", 28, 155);
+      ctx.fillText("FARE PAID: ₹70.00 · NO PERSONAL PII", 28, 185);
+      ctx.fillStyle = "#006c49";
+      ctx.fillRect(24, 214, 432, 40);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 15px sans-serif";
+      ctx.fillText("VALID FOR UNLIMITED RIDES ON ROUTE 500D", 54, 239);
+      return c.toDataURL("image/jpeg", 0.9);
+    }
+
+    async function runPassImageVerification(dataUrl) {
+      $("passPreviewImg").src = dataUrl;
+      $("passPreviewImg").classList.remove("hidden");
+      $("passPreviewPlaceholder").classList.add("hidden");
+
+      const box = $("passResultBox");
+      box.className = "rounded-xl border border-blue-200 bg-blue-50 p-3 text-[12px] space-y-1.5";
+      box.classList.remove("hidden");
+      $("passResultBadge").textContent = "EVALUATING...";
+      $("passResultBadge").className = "px-2 py-0.5 rounded bg-[#0056B3] text-white font-mono text-[10px] font-bold uppercase";
+      $("passResultConf").textContent = "...";
+      $("passResultSummary").textContent = "Running gemini-decision-1 Privacy Shield & Pass Check...";
+      $("passResultMeta").textContent = "";
+
+      const mime = (dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/) || [])[1] || "image/jpeg";
+      const b64 = dataUrl.split(",")[1] || "";
+
+      try {
+        const res = await fetch("/api/passes/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image_base64: b64, mime_type: mime, pass_type: "bmtc_daily" })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: "Verification failed" }));
+          $("passResultBadge").textContent = "ERROR";
+          $("passResultSummary").textContent = err.detail || "API error";
+          return;
+        }
+        const data = await res.json();
+        if (data.pii_blocked || data.recommended_action === "block_pii_visual_only") {
+          box.className = "rounded-xl border border-red-300 bg-red-50 p-3 text-[12px] space-y-1.5";
+          $("passResultBadge").className = "px-2 py-0.5 rounded bg-red-600 text-white font-mono text-[10px] font-bold uppercase";
+          $("passResultBadge").textContent = "PRIVACY SHIELD · BLOCKED";
+          $("passResultConf").textContent = `PII ${Math.round(data.pii_govt_id_prob * 100)}%`;
+        } else if (data.recommended_action === "approve_bmtc_pass") {
+          box.className = "rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-[12px] space-y-1.5";
+          $("passResultBadge").className = "px-2 py-0.5 rounded bg-emerald-600 text-white font-mono text-[10px] font-bold uppercase";
+          $("passResultBadge").textContent = "NON-PII PASS · VALID";
+          $("passResultConf").textContent = `${data.confidence_pct}% CONFIDENCE`;
+        } else {
+          box.className = "rounded-xl border border-amber-300 bg-amber-50 p-3 text-[12px] space-y-1.5";
+          $("passResultBadge").className = "px-2 py-0.5 rounded bg-amber-600 text-white font-mono text-[10px] font-bold uppercase";
+          $("passResultBadge").textContent = "MANUAL CHECK NEEDED";
+          $("passResultConf").textContent = `${data.confidence_pct}% CONFIDENCE`;
+        }
+        $("passResultSummary").textContent = data.summary;
+        $("passResultMeta").textContent = `${data.model} · choice=${data.decision_choice} · legible=${Math.round(data.legibility_prob * 100)}%`;
+      } catch {
+        $("passResultSummary").textContent = "Network error calling /api/passes/verify";
+      }
+    }
+
+    $("openPassScanDockBtn").addEventListener("click", openPassVerifyModal);
+    $("closePassModalBtn").addEventListener("click", () => $("passVerifyModal").classList.add("hidden"));
+    $("snapPassBtn").addEventListener("click", () => $("passFileInput").click());
+    $("passFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onloadend = () => runPassImageVerification(String(reader.result || ""));
+      reader.readAsDataURL(file);
+    });
+    $("demoClearPassBtn").addEventListener("click", () => runPassImageVerification(generateSyntheticPassDataUrl("clear")));
+    $("demoBlurryPassBtn").addEventListener("click", () => runPassImageVerification(generateSyntheticPassDataUrl("blurry")));
+    $("demoPiiBlockBtn").addEventListener("click", () => runPassImageVerification(generateSyntheticPassDataUrl("pii_govt_id")));
+    $("approveShaktiBtn").addEventListener("click", () => {
+      $("passVerifyModal").classList.add("hidden");
+      showToast("Non-PII BMTC Pass confirmed by conductor");
+    });
+    $("rejectShaktiBtn").addEventListener("click", async () => {
+      if (state.draft.shakti_pass_count > 0) {
+        state.draft.shakti_pass_count -= 1;
+        state.draft.adult_count += 1;
+      }
+      state.draft.shaktiVerified = false;
+      $("passVerifyModal").classList.add("hidden");
+      await recalcDraft();
+      showToast("Converted to standard Adult fare");
+    });
+
+    $("cancelTicketBtn").addEventListener("click", () => {
+      state.draft.adult_count = 1;
+      state.draft.child_count = 0;
+      state.draft.shakti_pass_count = 0;
+      state.draft.cash_tendered = null;
+      recalcDraft();
+      showToast("Pending ticket reset");
+    });
+
+    $("quickTwentyBtn").addEventListener("click", () => {
+      state.draft.adult_count += 1;
+      recalcDraft();
+      showToast("Added 1 Adult passenger");
+    });
+
+    $("quickShaktiBtn").addEventListener("click", () => {
+      state.draft.shakti_pass_count += 1;
+      recalcDraft();
+      showToast("Added 1 Shakti Free Pass");
+    });
+
+    $("masterVoiceMicBtn").addEventListener("click", toggleVoiceMic);
+
+    $("replayVoiceBtn").addEventListener("click", () => {
+      speakViaBackendTTS(state.lastSpokenText);
+    });
+
+    $("muteCopilotBtn").addEventListener("click", () => {
+      state.voiceReplyEnabled = !state.voiceReplyEnabled;
+      const btn = $("muteCopilotBtn");
+      btn.textContent = state.voiceReplyEnabled ? "Voice Reply: ON" : "Voice Reply: MUTED";
+      btn.className = state.voiceReplyEnabled
+        ? "text-emerald-700 hover:underline uppercase text-[10px] font-bold"
+        : "text-red-600 hover:underline uppercase text-[10px] font-bold";
+      if (!state.voiceReplyEnabled && state.activeAudio) {
+        try { state.activeAudio.pause(); } catch {}
+      }
+      showToast(state.voiceReplyEnabled ? "Gemini 3.8 TTS enabled" : "Copilot voice muted");
+    });
+
+    $("langToggleBtn").addEventListener("click", () => {
+      state.speechLangIdx = (state.speechLangIdx + 1) % state.speechLangs.length;
+      const lang = state.speechLangs[state.speechLangIdx];
+      $("langBadgeText").textContent = `LIVE · ${lang}`;
+      showToast(`Mic language: ${lang}`);
+    });
+
+    $("stageSelectorBtn").addEventListener("click", () => switchTab("stages"));
+    $("openSheetBtn").addEventListener("click", () => openDisambiguationDrawer(false));
+    $("openDisambigTestBtn").addEventListener("click", () => {
+      if (state.draft.disambiguationOptions.length) {
+        openDisambiguationDrawer(true);
+      } else {
+        openDisambiguationDrawer(false);
+      }
+    });
+    $("closeDrawerBtn").addEventListener("click", closeDisambiguationDrawer);
+    $("dismissDrawerFooterBtn").addEventListener("click", closeDisambiguationDrawer);
+
+    $("editTicketBtn").addEventListener("click", () => {
+      $("editDestSelect").innerHTML = state.stages
+        .map((s) => `<option value="${s.stage_id}" ${s.stage_id === state.draft.destination_stage_id ? "selected" : ""}>Stage ${String(s.stage_number).padStart(2, "0")} · ${s.name}</option>`)
+        .join("");
+      $("editAdultInput").value = state.draft.adult_count;
+      $("editChildInput").value = state.draft.child_count;
+      $("editShaktiInput").value = state.draft.shakti_pass_count;
+      $("editPaymentSelect").value = state.draft.payment_method;
+      $("editCashInput").value = state.draft.cash_tendered ?? "";
+      $("editModal").classList.remove("hidden");
+    });
+    $("closeEditModalBtn").addEventListener("click", () => $("editModal").classList.add("hidden"));
+    $("saveEditBtn").addEventListener("click", async () => {
+      state.draft.destination_stage_id = $("editDestSelect").value;
+      state.draft.adult_count = Math.max(0, parseInt($("editAdultInput").value || "0", 10));
+      state.draft.child_count = Math.max(0, parseInt($("editChildInput").value || "0", 10));
+      state.draft.shakti_pass_count = Math.max(0, parseInt($("editShaktiInput").value || "0", 10));
+      state.draft.payment_method = $("editPaymentSelect").value;
+      const cashVal = $("editCashInput").value.trim();
+      state.draft.cash_tendered = cashVal === "" ? null : parseInt(cashVal, 10);
+      state.draft.confidence_pct = 100;
+      state.draft.requiresSheet = false;
+      $("editModal").classList.add("hidden");
+      await recalcDraft();
+      showToast("Pending ticket updated");
+    });
+
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    loadRouteState();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+"""NammaTicket backend package."""
