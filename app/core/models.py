@@ -1,9 +1,8 @@
 """Centralized Gemini 4 model identifiers and routing constants for NammaTicket.
 
 Feature & Use Cases:
-- Single source of truth for all verified Gemini API model strings from the
-  November 2026 Gemini 4 Hackathon Guide so no module guesses or hardcodes
-  deprecated model names.
+- Single source of truth for all verified Gemini API model strings so no module
+  guesses or hardcodes deprecated model names.
 - Exposes calibrated confidence thresholds used by the Decisions API
   (`gemini-decision-1`) to gate automatic ticket preparation vs. explicit
   conductor confirmation.

@@ -7,7 +7,7 @@
 ## 1. Target Persona & Core Problem
 - **Persona:** Public transport bus conductor operating in crowded, noisy buses while handling cash, change, and multilingual passengers (Kannada, English, Hindi, Tamil, Telugu).
 - **Problem:** Manual Electronic Ticketing Machine (ETM) button presses slow boarding, cause stage/fare errors, and make handling concession/Shakti passes error-prone.
-- **Demo Goal (< 3 minutes):** Speak a natural multilingual ticket request → Gemini parses stops, passenger types, fare, and change due → `gemini-decision-1` scores confidence & safety → Conductor confirms on a one-handed high-contrast screen → Ticket issues and shift totals update live.
+- **Core Workflow:** Speak a natural multilingual ticket request → Gemini parses stops, passenger types, fare, and change due → `gemini-decision-1` scores confidence & cross-talk safety → Conductor confirms on a one-handed high-contrast screen → Ticket issues and shift totals update live.
 
 ---
 
@@ -65,13 +65,13 @@ NammaTicket/
 
 ---
 
-## 4. Hackathon Upgrade Roadmap Tracker
+## 4. Feature Implementation Roadmap
 - [x] **Step 1 — True Gemini Audio + Spoken Reply:** `MediaRecorder` raw audio -> `gemini-4-hydrogen` inline audio understanding + `gemini-decision-1` gate + `gemini-3.8-flash-lite-tts` WAV spoken confirmation + `WS /api/voice/live` (`gemini-3.8-live`).
 - [x] **Step 2 — Realistic BMTC 82mm Thermal Ticket Stub + Sandbox UPI QR Modal:** Perforated 82mm BMTC thermal receipt stub (with Kannada header, barcode SVG, fare/change breakdown, and reprint from Audit/Drawer) + clearly badged **DEMO SANDBOX** UPI QR modal (`demo.500d@nammaticket.sandbox`, fake non-bank handle, no real charge).
 - [x] **Step 3 — Non-PII BMTC Pass Check + Active UIDAI/DPDP Privacy Shield:** Shakti Free Passes use a zero-camera 1-tap `Visual Glance ✓` (never scanning Aadhaar). `POST /api/passes/verify` (`gemini-decision-1`, `v1beta`) inspects non-PII BMTC Daily/Student passes in-memory and actively blocks Aadhaar/personal Govt IDs (`block_pii_visual_only`).
-- [x] **Step 4 — Cloud Run Deployment & Git Init:** Added Cloud Run `Dockerfile` + `.dockerignore`, updated `README.md` with `gcloud run deploy` instructions, and initialized local Git repository with `.env` strictly gitignored.
+- [x] **Step 4 — Cloud Run Deployment & Containerization:** Added Cloud Run `Dockerfile` + `.dockerignore` and updated `README.md` with `gcloud run deploy` instructions with `.env` strictly excluded.
 
-### Phase 2 — Real-Life Agentic & Multi-Screen Upgrades
+### Phase 2 — Agentic & Multi-Screen Capabilities
 - [x] **Step 5 — True Tool-Calling Conductor Agent (`gemini-4-neon` + Native Tools):** `POST /api/agent/assist` (`conductor_agent_service.py`) executing 4 native tools (`calculate_group_split_fare`, `advance_bus_stage`, `get_shift_cash_ledger`, `find_bmtc_transfer_guidance`) with live UI **Tool Trace** chips, human-in-the-loop split ticket confirmation, and `gemini-3.8-flash-lite-tts` spoken replies.
 - [x] **Step 6 — Multi-Route Switcher + Live Route Timeline (`500D`, `335E`, `KIA-7A`):** Added `POST /api/route/select`, 3 live Bengaluru BMTC routes (`500D` ORR Express, `335E` Majestic–Kadugodi, `KIA-7A` Vayu Vajra AC with real non-Shakti AC fare slab), live vertical bus timeline with per-stop boarding counts, and 1-tap `Next Stop` advancement.
 - [x] **Step 7 — Depot Handover & Shakti Govt Reimbursement Audit (`gemini-4-neon` + `gemini-decision-1`):** `POST /api/audit/handover` (`audit_service.py`) deterministically computes Cash Deposit, UPI Settled, Voids, and Karnataka Shakti Govt Claim ₹, gates anomaly risk via `gemini-decision-1`, and produces a bilingual English + Kannada (ಕನ್ನಡ) cashier brief via `gemini-4-neon`.

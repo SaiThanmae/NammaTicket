@@ -31,7 +31,7 @@ Open:
 - **API Docs (Swagger):** `http://127.0.0.1:8000/docs`
 - **Health Check:** `http://127.0.0.1:8000/health`
 
-## Deploy to Google Cloud Run (Verified Deployment)
+## Deploy to Google Cloud Run
 
 Ensure `gcloud` is authenticated to your Google Cloud project (`gcloud auth login` and `gcloud config set project YOUR_PROJECT_ID`), then deploy from the project root:
 
@@ -47,4 +47,13 @@ After deployment completes, Cloud Run prints your public HTTPS URL (e.g., `https
 - Open `https://<your-cloud-run-url>/app` for the live conductor cockpit.
 - Verify `https://<your-cloud-run-url>/health` returns `{"status":"ok",...}`.
 
-> **Hackathon Reminder:** Temporary hackathon accounts and Cloud Run services are deleted shortly after the event. Keep your code backed up in your personal GitHub repo (`.env` is gitignored and `.dockerignore` excludes it from images).
+## Automated Tests
+
+Run the regression test suite locally:
+
+```bash
+source .venv/bin/activate
+python -m unittest -v tests/test_nammaticket.py
+```
+
+> **Security Note:** `.env` is excluded by both `.gitignore` and `.dockerignore`. Never hardcode or commit API keys or credentials.

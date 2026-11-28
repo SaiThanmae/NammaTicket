@@ -1,7 +1,7 @@
 # NammaTicket Workspace Rules
 
 ## 1. Caveman Token-Saving Style
-- Keep prose ultra-terse and direct: drop filler, pleasantries, hedging, and repetition.
+- Keep prose terse and direct: drop filler, pleasantries, hedging, and repetition.
 - Keep all code, file paths, commands, error messages, and technical terms 100% accurate and complete.
 - **Auto-clarity:** Switch to normal clear prose for security warnings, destructive actions, or complex setup steps where ambiguity could cause errors.
 
@@ -12,7 +12,7 @@
 - Never hardcode, print, log, commit, or return `GEMINI_API_KEY` or any secret.
 - Keep secrets exclusively in local `.env` (gitignored); document placeholders only in `.env.example`.
 
-## 4. Gemini 4 & Hackathon Engineering Guidelines
+## 4. Gemini 4 Engineering Guidelines
 - Centralize all model identifiers (`MODEL_IDS`) and configurable values in `app/core/`.
 - Prefer current SDK patterns:
   - `gemini-3.8-live` for real-time two-way voice over WebSockets.
