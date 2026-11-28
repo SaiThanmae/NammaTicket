@@ -9,6 +9,8 @@ Feature & Use Cases:
   Agents).
 """
 
+from functools import lru_cache
+
 from google import genai
 
 from app.core.config import get_settings
@@ -28,14 +30,23 @@ def _require_api_key() -> str:
     return api_key
 
 
+@lru_cache(maxsize=2)
+def _cached_v1_client(api_key: str) -> genai.Client:
+    """Reuse keep-alive HTTP/TLS connection pool for stable v1 Gemini calls."""
+    return genai.Client(api_key=api_key)
+
+
+@lru_cache(maxsize=2)
+def _cached_v1beta_client(api_key: str) -> genai.Client:
+    """Reuse keep-alive HTTP/TLS connection pool for v1beta Decisions & TTS calls."""
+    return genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
+
+
 def get_genai_client() -> genai.Client:
-    """Create a stable v1 Google GenAI client for Interactions and model calls."""
-    return genai.Client(api_key=_require_api_key())
+    """Return a cached stable v1 Google GenAI client for Interactions and model calls."""
+    return _cached_v1_client(_require_api_key())
 
 
 def get_beta_genai_client() -> genai.Client:
-    """Create a v1beta Google GenAI client for the Decisions API and Managed Agents."""
-    return genai.Client(
-        api_key=_require_api_key(),
-        http_options={"api_version": "v1beta"},
-    )
+    """Return a cached v1beta Google GenAI client for the Decisions API and TTS."""
+    return _cached_v1beta_client(_require_api_key())

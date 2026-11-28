@@ -378,6 +378,7 @@ async def run_conductor_agent(
             model=model_id,
             input=current_input,
             system_instruction=system_instruction,
+            generation_config={"thinking_level": "low"},
             tools=CONDUCTOR_TOOLS,
             previous_interaction_id=previous_id,
         )

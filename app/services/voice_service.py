@@ -201,6 +201,7 @@ async def parse_audio_ticket_request(
     interaction = await client.aio.interactions.create(
         model=model_id,
         system_instruction=system_instruction,
+        generation_config={"thinking_level": "low"},
         input=[
             {"type": "text", "text": prompt_text},
             {"type": "audio", "data": audio_base64, "mime_type": clean_mime},
@@ -337,6 +338,7 @@ async def translate_passenger_message(
             "BMTC route numbers (500D, 335E, KIA-7A), Bengaluru stop names, and rupee amounts accurate. "
             "Keep it short and clear for a noisy bus."
         ),
+        generation_config={"thinking_level": "low"},
         input=f"Target language: {target_language}\nMessage: \"{text}\"",
         response_format={
             "type": "text",

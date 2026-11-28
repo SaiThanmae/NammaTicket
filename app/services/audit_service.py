@@ -199,6 +199,7 @@ async def generate_depot_handover_report(
             "Use ONLY the exact rupee and ticket figures provided—never alter any numbers. "
             "Return a concise English summary, a natural Kannada (ಕನ್ನಡ) summary, and 3 short checklist items."
         ),
+        generation_config={"thinking_level": "low"},
         input=f"{metrics_text}\nAudit Gate: {risk_gate.handover_status} (requires_manager_review={requires_mgr})",
         response_format={
             "type": "text",

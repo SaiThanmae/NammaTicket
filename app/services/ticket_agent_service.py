@@ -150,6 +150,7 @@ async def _parse_with_gemini_4(
         model=model_id,
         input=user_prompt,
         system_instruction=system_instruction,
+        generation_config={"thinking_level": "low"},
         response_format={
             "type": "text",
             "mime_type": "application/json",

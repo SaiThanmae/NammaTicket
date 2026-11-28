@@ -1491,14 +1491,13 @@
     }
 
     async function speakViaBackendTTS(text) {
-      if (!text) return;
+      if (!text || !state.voiceReplyEnabled) return;
       if (state.lastAudioDataUrl && text === state.lastSpokenText) {
         const audio = new Audio(state.lastAudioDataUrl);
         state.activeAudio = audio;
         audio.play().catch(() => speakBrowserFallback(text));
         return;
       }
-      showToast("Synthesizing Gemini 3.8 TTS...");
       try {
         const res = await fetch("/api/voice/tts", {
           method: "POST",
@@ -1547,8 +1546,9 @@
 
       if (data.tts_audio_base64) {
         playBase64Audio(data.tts_audio_base64, data.tts_mime_type || "audio/wav", data.spoken_reply_text || "");
-      } else if (data.spoken_reply_text) {
-        speakBrowserFallback(data.spoken_reply_text);
+      } else if (data.spoken_reply_text && state.voiceReplyEnabled) {
+        // Non-blocking background Gemini 3.8 TTS fetch so UI updates immediately
+        speakViaBackendTTS(data.spoken_reply_text);
       }
 
       if (g.requires_disambiguation_sheet && data.disambiguation_options?.length) {
@@ -1576,7 +1576,7 @@
           body: JSON.stringify({
             transcript: cleaned,
             boarding_stage_id: state.currentStageId,
-            speak_reply: state.voiceReplyEnabled
+            speak_reply: false
           })
         });
         if (!res.ok) {
@@ -1880,7 +1880,7 @@
             audio_base64: audioBase64,
             mime_type: mimeType || blob.type || "audio/webm",
             boarding_stage_id: state.currentStageId,
-            speak_reply: state.voiceReplyEnabled
+            speak_reply: false
           })
         });
         if (!res.ok) {
@@ -1989,7 +1989,7 @@
           body: JSON.stringify({
             query: cleaned,
             boarding_stage_id: state.currentStageId,
-            speak_reply: state.voiceReplyEnabled
+            speak_reply: false
           })
         });
         if (!res.ok) {
@@ -2048,8 +2048,8 @@
 
         if (data.tts_audio_base64) {
           playBase64Audio(data.tts_audio_base64, data.tts_mime_type || "audio/wav", data.reply_text);
-        } else if (data.reply_text) {
-          speakBrowserFallback(data.reply_text);
+        } else if (data.reply_text && state.voiceReplyEnabled) {
+          speakViaBackendTTS(data.reply_text);
         }
       } finally {
         $("agentSubmitBtn").disabled = false;
@@ -2585,7 +2585,7 @@
           body: JSON.stringify({
             text: cleaned,
             target_language: liveState.targetLang,
-            speak_reply: state.voiceReplyEnabled
+            speak_reply: false
           })
         });
         if (!res.ok) {
@@ -2599,8 +2599,8 @@
         $("translateRomanText").textContent = data.romanized_text;
         if (data.tts_audio_base64) {
           playBase64Audio(data.tts_audio_base64, data.tts_mime_type || "audio/wav", data.translated_text);
-        } else {
-          speakBrowserFallback(data.translated_text);
+        } else if (state.voiceReplyEnabled) {
+          speakViaBackendTTS(data.translated_text);
         }
       } finally {
         $("translateSubmitBtn").disabled = false;
