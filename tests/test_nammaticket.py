@@ -47,8 +47,14 @@ class NammaTicketTestSuite(unittest.IsolatedAsyncioTestCase):
         select_active_route(SelectRouteRequest(route_code="500D"))
 
     def test_health_and_openapi_routes(self) -> None:
-        """System health endpoints and all 15 OpenAPI paths are registered."""
-        self.assertEqual(read_root()["status"], "running")
+        """System health endpoints, root browser UI, and all 15 OpenAPI paths work."""
+        from fastapi.responses import FileResponse
+        from starlette.requests import Request
+
+        api_req = Request({"type": "http", "headers": [(b"accept", b"application/json")]})
+        browser_req = Request({"type": "http", "headers": [(b"accept", b"text/html")]})
+        self.assertEqual(read_root(api_req)["status"], "running")
+        self.assertIsInstance(read_root(browser_req), FileResponse)
         self.assertEqual(health_check()["status"], "ok")
         paths = set(app.openapi()["paths"].keys())
         expected = {
