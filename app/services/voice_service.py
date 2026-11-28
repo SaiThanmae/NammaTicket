@@ -13,6 +13,9 @@ Feature & Use Cases:
   auto-ready tickets and ambiguous disambiguation prompts.
 """
 
+import asyncio
+import base64
+
 from google.genai import types
 from pydantic import BaseModel, Field
 
@@ -198,22 +201,25 @@ async def parse_audio_ticket_request(
     )
 
     client = get_genai_client()
-    interaction = await client.aio.interactions.create(
-        model=model_id,
-        system_instruction=system_instruction,
-        generation_config={"thinking_level": "low"},
-        input=[
-            {"type": "text", "text": prompt_text},
-            {"type": "audio", "data": audio_base64, "mime_type": clean_mime},
-        ],
-        response_format={
-            "type": "text",
-            "mime_type": "application/json",
-            "schema": AudioParsedTicketOrder.model_json_schema(),
-        },
+    audio_bytes = base64.b64decode(audio_base64)
+    model_id = MODEL_IDS["text_fast_lite"]
+    response = await asyncio.wait_for(
+        client.aio.models.generate_content(
+            model=model_id,
+            contents=[
+                prompt_text,
+                types.Part.from_bytes(data=audio_bytes, mime_type=clean_mime),
+            ],
+            config=types.GenerateContentConfig(
+                system_instruction=system_instruction,
+                response_mime_type="application/json",
+                response_schema=AudioParsedTicketOrder,
+            ),
+        ),
+        timeout=15.0,
     )
 
-    raw_text = (interaction.output_text or "").strip()
+    raw_text = (response.text or "").strip()
     parsed = AudioParsedTicketOrder.model_validate_json(raw_text)
 
     valid_ids = {s.stage_id for s in get_all_stages()}
@@ -329,25 +335,27 @@ async def translate_passenger_message(
         secret_values=secret_tuple,
     )
 
+    model_id = MODEL_IDS["text_fast_lite"]
     client = get_genai_client()
-    interaction = await client.aio.interactions.create(
-        model=model_id,
-        system_instruction=(
-            "You are a polite Bengaluru BMTC bus conductor translator. "
-            "Translate the message accurately into the requested target language while keeping "
-            "BMTC route numbers (500D, 335E, KIA-7A), Bengaluru stop names, and rupee amounts accurate. "
-            "Keep it short and clear for a noisy bus."
+    response = await asyncio.wait_for(
+        client.aio.models.generate_content(
+            model=model_id,
+            contents=f"Target language: {target_language}\nMessage: \"{text}\"",
+            config=types.GenerateContentConfig(
+                system_instruction=(
+                    "You are a polite Bengaluru BMTC bus conductor translator. "
+                    "Translate the message accurately into the requested target language while keeping "
+                    "BMTC route numbers (500D, 335E, KIA-7A), Bengaluru stop names, and rupee amounts accurate. "
+                    "Keep it short and clear for a noisy bus."
+                ),
+                response_mime_type="application/json",
+                response_schema=PassengerTranslation,
+            ),
         ),
-        generation_config={"thinking_level": "low"},
-        input=f"Target language: {target_language}\nMessage: \"{text}\"",
-        response_format={
-            "type": "text",
-            "mime_type": "application/json",
-            "schema": PassengerTranslation.model_json_schema(),
-        },
+        timeout=12.0,
     )
 
-    parsed = PassengerTranslation.model_validate_json((interaction.output_text or "").strip())
+    parsed = PassengerTranslation.model_validate_json((response.text or "").strip())
     log_genai_call(
         operation="interactions.create.translate",
         model=model_id,

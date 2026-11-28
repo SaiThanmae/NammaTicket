@@ -124,9 +124,9 @@ class NammaTicketTestSuite(unittest.IsolatedAsyncioTestCase):
     async def test_crosstalk_gate_forces_disambiguation(self) -> None:
         """gemini-decision-1 cross-talk probability >= 0.55 opens Disambiguation Sheet."""
         mock_v1 = MagicMock()
-        mock_v1.aio.interactions.create = AsyncMock(
+        mock_v1.aio.models.generate_content = AsyncMock(
             return_value=SimpleNamespace(
-                output_text=json.dumps(
+                text=json.dumps(
                     {
                         "destination_stage_id": "marathahalli_bridge",
                         "candidate_stage_ids": ["bellandur", "marathahalli_bridge"],
@@ -239,10 +239,10 @@ class NammaTicketTestSuite(unittest.IsolatedAsyncioTestCase):
             )
         )
         mock_v1 = MagicMock()
-        mock_v1.aio.interactions.create = AsyncMock(
+        mock_v1.aio.models.generate_content = AsyncMock(
             side_effect=[
                 SimpleNamespace(
-                    output_text=json.dumps(
+                    text=json.dumps(
                         {
                             "english_summary": "Clean shift ready for cash drop.",
                             "kannada_summary": "ಪಾಳಿ ಯಶಸ್ವಿಯಾಗಿ ಪೂರ್ಣಗೊಂಡಿದೆ.",
@@ -251,7 +251,7 @@ class NammaTicketTestSuite(unittest.IsolatedAsyncioTestCase):
                     )
                 ),
                 SimpleNamespace(
-                    output_text=json.dumps(
+                    text=json.dumps(
                         {
                             "source_language": "English",
                             "target_language": "Hindi",

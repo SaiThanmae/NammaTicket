@@ -13,6 +13,7 @@ Feature & Use Cases:
   explicit conductor confirmation before issuing into `shift_ledger`.
 """
 
+import asyncio
 import json
 import time
 from typing import Any, Literal
@@ -344,7 +345,7 @@ async def run_conductor_agent(
     """Run the Gemini 4 Neon multi-turn tool-calling loop for conductor & passenger ops."""
     settings = get_settings()
     secret_tuple = (settings.gemini_api_key,) if settings.gemini_api_key else ()
-    model_id = MODEL_IDS["frontier_fast"]
+    model_id = MODEL_IDS["fast_workhorse"]
     boarding = get_stage(boarding_stage_id)
 
     log_function_call(
@@ -374,13 +375,17 @@ async def run_conductor_agent(
     interaction = None
 
     for _ in range(MAX_AGENT_TOOL_TURNS):
-        interaction = await client.aio.interactions.create(
-            model=model_id,
-            input=current_input,
-            system_instruction=system_instruction,
-            generation_config={"thinking_level": "low"},
-            tools=CONDUCTOR_TOOLS,
-            previous_interaction_id=previous_id,
+        interaction = await asyncio.wait_for(
+            client.aio.interactions.create(
+                model=model_id,
+                input=current_input,
+                system_instruction=system_instruction,
+                generation_config={"thinking_level": "low"},
+                tools=CONDUCTOR_TOOLS,
+                previous_interaction_id=previous_id,
+                timeout=12.0,
+            ),
+            timeout=15.0,
         )
 
         function_results: list[dict[str, Any]] = []

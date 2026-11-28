@@ -11,9 +11,11 @@ Feature & Use Cases:
   produce a crisp bilingual English + Kannada (ಕನ್ನಡ) Depot Handover Brief.
 """
 
+import asyncio
 from datetime import datetime
 from typing import Literal
 
+from google.genai import types
 from pydantic import BaseModel, Field
 
 from app.core.config import get_settings
@@ -189,26 +191,27 @@ async def generate_depot_handover_report(
         secret_values=secret_tuple,
     )
 
-    # 2. Bilingual English + Kannada handover brief via gemini-4-neon (v1 Interactions API)
-    brief_model = MODEL_IDS["frontier_fast"]
+    # 2. Bilingual English + Kannada handover brief (fast structured output)
+    brief_model = MODEL_IDS["text_fast_lite"]
     v1_client = get_genai_client()
-    interaction = await v1_client.aio.interactions.create(
-        model=brief_model,
-        system_instruction=(
-            "You are NammaTicket Depot Reconciliation Assistant for BMTC Bengaluru. "
-            "Use ONLY the exact rupee and ticket figures provided—never alter any numbers. "
-            "Return a concise English summary, a natural Kannada (ಕನ್ನಡ) summary, and 3 short checklist items."
+    response = await asyncio.wait_for(
+        v1_client.aio.models.generate_content(
+            model=brief_model,
+            contents=f"{metrics_text}\nAudit Gate: {risk_gate.handover_status} (requires_manager_review={requires_mgr})",
+            config=types.GenerateContentConfig(
+                system_instruction=(
+                    "You are NammaTicket Depot Reconciliation Assistant for BMTC Bengaluru. "
+                    "Use ONLY the exact rupee and ticket figures provided—never alter any numbers. "
+                    "Return a concise English summary, a natural Kannada (ಕನ್ನಡ) summary, and 3 short checklist items."
+                ),
+                response_mime_type="application/json",
+                response_schema=BilingualHandoverBrief,
+            ),
         ),
-        generation_config={"thinking_level": "low"},
-        input=f"{metrics_text}\nAudit Gate: {risk_gate.handover_status} (requires_manager_review={requires_mgr})",
-        response_format={
-            "type": "text",
-            "mime_type": "application/json",
-            "schema": BilingualHandoverBrief.model_json_schema(),
-        },
+        timeout=12.0,
     )
 
-    brief = BilingualHandoverBrief.model_validate_json((interaction.output_text or "").strip())
+    brief = BilingualHandoverBrief.model_validate_json((response.text or "").strip())
 
     log_genai_call(
         operation="interactions.create.depot_brief",

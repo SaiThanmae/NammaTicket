@@ -17,6 +17,7 @@ Feature & Use Cases:
 import asyncio
 from typing import Literal
 
+from google.genai import types
 from pydantic import BaseModel, Field
 
 from app.core.config import get_settings
@@ -115,10 +116,10 @@ async def _parse_with_gemini_4(
     transcript: str,
     boarding_stage_id: str,
 ) -> tuple[str, ParsedTicketOrder]:
-    """Parse a multilingual voice transcript using Gemini 4 Hydrogen structured output."""
+    """Parse a multilingual voice transcript using sub-second structured output."""
     settings = get_settings()
     secret_tuple = (settings.gemini_api_key,) if settings.gemini_api_key else ()
-    model_id = MODEL_IDS["fast_workhorse"]
+    model_id = MODEL_IDS["text_fast_lite"]
     boarding = get_stage(boarding_stage_id)
 
     route_cfg = get_active_route()
@@ -146,19 +147,20 @@ async def _parse_with_gemini_4(
     )
 
     client = get_genai_client()
-    interaction = await client.aio.interactions.create(
-        model=model_id,
-        input=user_prompt,
-        system_instruction=system_instruction,
-        generation_config={"thinking_level": "low"},
-        response_format={
-            "type": "text",
-            "mime_type": "application/json",
-            "schema": ParsedTicketOrder.model_json_schema(),
-        },
+    response = await asyncio.wait_for(
+        client.aio.models.generate_content(
+            model=model_id,
+            contents=user_prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=system_instruction,
+                response_mime_type="application/json",
+                response_schema=ParsedTicketOrder,
+            ),
+        ),
+        timeout=12.0,
     )
 
-    raw_text = (interaction.output_text or "").strip()
+    raw_text = (response.text or "").strip()
     parsed = ParsedTicketOrder.model_validate_json(raw_text)
 
     # Ensure valid canonical stage_ids for the active route
@@ -175,7 +177,7 @@ async def _parse_with_gemini_4(
         parsed.adult_count = 1
 
     log_genai_call(
-        operation="interactions.create",
+        operation="models.generate_content.parse",
         model=model_id,
         params={"boarding_stage_id": boarding_stage_id, "transcript": transcript},
         output=parsed.model_dump(),
@@ -208,42 +210,46 @@ async def _gate_with_decisions_api(
     )
 
     beta_client = get_beta_genai_client()
-    decision = await beta_client.aio.decisions.create(
-        model=decision_model,
-        input=decision_input,
-        questions={
-            "needs_disambiguation": {
-                "type": "noul",
-                "instructions": (
-                    "Is the destination stop ambiguous (e.g., generic 'Marathahalli' when "
-                    "multiple stops exist like Marathahalli Bridge vs Spice Garden, or unclear/truncated speech)?"
-                ),
-            },
-            "needs_pass_check": {
-                "type": "noul",
-                "instructions": (
-                    "Does this request include a free concession/Shakti pass or half-ticket "
-                    "that the conductor should visually verify before issuing?"
-                ),
-            },
-            "has_crosstalk_or_noise": {
-                "type": "noul",
-                "instructions": (
-                    "Does this utterance show background bus cross-talk, overlapping speakers, "
-                    "self-correction, or conflicting destination stops/counts?"
-                ),
-            },
-            "route_action": {
-                "type": "choice",
-                "instructions": "Select the safest workflow action for the bus conductor UI.",
-                "criteria": {
-                    "clarify_stop": "Destination stop is ambiguous or truncated; open Voice Disambiguation Sheet so conductor taps the exact stage.",
-                    "ready_to_issue": "Destination stop and passenger counts are clear and unambiguous; show Pending Ticket card ready for 1-tap Issue.",
-                    "verify_pass": "Stop is clear, but Shakti free pass or child concession needs quick visual ID verification on the Pending Ticket card.",
-                    "other": "Utterance is unrelated to bus ticketing or unreadable.",
+    decision = await asyncio.wait_for(
+        beta_client.aio.decisions.create(
+            model=decision_model,
+            input=decision_input,
+            timeout=10.0,
+            questions={
+                "needs_disambiguation": {
+                    "type": "noul",
+                    "instructions": (
+                        "Is the destination stop ambiguous (e.g., generic 'Marathahalli' when "
+                        "multiple stops exist like Marathahalli Bridge vs Spice Garden, or unclear/truncated speech)?"
+                    ),
+                },
+                "needs_pass_check": {
+                    "type": "noul",
+                    "instructions": (
+                        "Does this request include a free concession/Shakti pass or half-ticket "
+                        "that the conductor should visually verify before issuing?"
+                    ),
+                },
+                "has_crosstalk_or_noise": {
+                    "type": "noul",
+                    "instructions": (
+                        "Does this utterance show background bus cross-talk, overlapping speakers, "
+                        "self-correction, or conflicting destination stops/counts?"
+                    ),
+                },
+                "route_action": {
+                    "type": "choice",
+                    "instructions": "Select the safest workflow action for the bus conductor UI.",
+                    "criteria": {
+                        "clarify_stop": "Destination stop is ambiguous or truncated; open Voice Disambiguation Sheet so conductor taps the exact stage.",
+                        "ready_to_issue": "Destination stop and passenger counts are clear and unambiguous; show Pending Ticket card ready for 1-tap Issue.",
+                        "verify_pass": "Stop is clear, but Shakti free pass or child concession needs quick visual ID verification on the Pending Ticket card.",
+                        "other": "Utterance is unrelated to bus ticketing or unreadable.",
+                    },
                 },
             },
-        },
+        ),
+        timeout=12.0,
     )
 
     ambig_ans = decision.answers["needs_disambiguation"]
