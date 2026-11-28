@@ -98,6 +98,17 @@
       </div>
     </header>
 
+    <!-- OFFLINE FLYOVER DEAD-ZONE BANNER (auto-shown when 4G drops or simulated) -->
+    <div id="offlineBanner" class="hidden sticky top-14 z-30 w-full bg-amber-500 text-[#131b2e] px-4 py-1.5 flex items-center justify-between text-[11px] font-bold shadow-sm">
+      <span class="flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px]">wifi_off</span>
+        <span id="offlineBannerText">OFFLINE · LOCAL FARE ENGINE ACTIVE (0 QUEUED)</span>
+      </span>
+      <button id="syncNowBtn" type="button" class="px-2 py-0.5 rounded bg-[#131b2e] text-white text-[10px] font-bold uppercase">
+        Reconnect
+      </button>
+    </div>
+
     <!-- MAIN CONTENT -->
     <main class="flex-1 w-full bg-[#F4F7FB] pt-3 pb-24 px-4 flex flex-col gap-3">
 
@@ -148,7 +159,7 @@
           <div class="flex items-center justify-between mb-2">
             <div class="flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[#0056B3] text-[18px]">mic</span>
-              <span id="voiceStreamLabel" class="text-[11px] font-bold text-[#0056B3] uppercase tracking-wider">Conductor &amp; Passenger Voice Stream</span>
+              <span id="voiceStreamLabel" class="text-[11px] font-bold text-[#0056B3] uppercase tracking-wider">Conductor Close-Mic (PTT · Noise Suppressed)</span>
             </div>
             <div id="eqBars" aria-label="Audio waveform indicator" class="flex items-end gap-1 h-4 px-1">
               <span class="eq-bar eq-paused w-1 bg-[#0056B3] rounded-full h-2" style="animation-delay:0.05s"></span>
@@ -200,6 +211,9 @@
             </button>
             <button type="button" data-demo="Marathahalli ondu full ondu half" class="demo-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 shrink-0 hover:bg-amber-100">
               Ambiguous Marathahalli
+            </button>
+            <button type="button" data-demo="Bellandur... wait no Marathahalli two adults" class="demo-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-red-50 border border-red-200 text-red-800 shrink-0 hover:bg-red-100">
+              Cross-Talk Test
             </button>
             <button type="button" data-demo="Ek Hebbal UPI" class="demo-chip text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#0056B3] shrink-0 hover:bg-blue-100">
               1× Hebbal UPI
@@ -514,6 +528,17 @@
             <div class="flex justify-between"><span class="text-[#424752]">Human-in-the-Loop</span><span class="font-mono font-bold text-emerald-700">Enforced (Confirm Required)</span></div>
           </div>
           <p class="text-[12px] text-[#424752]">API keys stay exclusively in the backend <code>.env</code> and are never sent to the browser.</p>
+
+          <!-- Offline Flyover Dead-Zone Simulator (for live judging demo) -->
+          <div class="border-t border-[#E2E8F0] pt-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[13px] font-bold text-[#131b2e]">Flyover 4G Dead-Zone Mode</div>
+              <div class="text-[11px] text-[#424752]">Test offline local ticketing + auto-sync when 4G returns</div>
+            </div>
+            <button id="toggleSimOfflineBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-bold uppercase shrink-0">
+              Simulate Offline
+            </button>
+          </div>
         </div>
       </div>
 
@@ -925,6 +950,9 @@
       stages: [],
       boardingsByStage: {},
       currentStageId: "agara_junction",
+      simulatedOffline: false,
+      offlineQueue: JSON.parse(localStorage.getItem("nammaticket_offline_queue") || "[]"),
+      offlineCounter: 1,
       recentTickets: [],
       shift: null,
       speechLangs: ["KN/EN/HI", "EN-IN", "KN-IN", "HI-IN"],
@@ -1049,23 +1077,137 @@
       }).join("");
     }
 
+    function isAppOffline() {
+      return state.simulatedOffline || !navigator.onLine;
+    }
+
+    function updateOfflineBanner() {
+      const offline = isAppOffline();
+      const qLen = state.offlineQueue.length;
+      $("offlineBanner").classList.toggle("hidden", !offline);
+      $("offlineBannerText").textContent = `OFFLINE · LOCAL FARE ENGINE ACTIVE (${qLen} QUEUED)`;
+      const simBtn = $("toggleSimOfflineBtn");
+      if (simBtn) {
+        simBtn.textContent = state.simulatedOffline ? "Go Back Online" : "Simulate Offline";
+        simBtn.className = state.simulatedOffline
+          ? "px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold uppercase shrink-0"
+          : "px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-bold uppercase shrink-0";
+      }
+    }
+
+    function computeLocalFare(boardingId, destId, adultCount, childCount, shaktiCount, payMethod, cashTendered) {
+      const b = state.stages.find((s) => s.stage_id === boardingId) || state.stages[0];
+      const d = state.stages.find((s) => s.stage_id === destId) || state.stages[state.stages.length - 1];
+      const isAc = state.activeRoute && state.activeRoute.bus_tier === "vajra_ac";
+      const shaktiOk = !isAc;
+      const effShakti = shaktiOk ? shaktiCount : 0;
+      const effAdult = adultCount + (shaktiOk ? 0 : shaktiCount);
+      const stagesTraveled = Math.max(1, Math.abs(d.stage_number - b.stage_number));
+      const distKm = Math.round(Math.max(1.2, Math.abs(d.distance_km - b.distance_km)) * 10) / 10;
+
+      let adultUnit = 30;
+      if (isAc) {
+        adultUnit = stagesTraveled <= 1 ? 60 : stagesTraveled <= 2 ? 100 : stagesTraveled <= 4 ? 170 : stagesTraveled <= 6 ? 230 : 270;
+      } else {
+        adultUnit = stagesTraveled <= 1 ? 10 : stagesTraveled <= 2 ? 15 : stagesTraveled <= 5 ? 20 : stagesTraveled <= 7 ? 25 : 30;
+      }
+      const childUnit = Math.ceil(Math.floor((adultUnit + 1) / 2) / 5) * 5;
+      const totalFare = effAdult * adultUnit + childCount * childUnit;
+      const changeDue = payMethod === "cash" && cashTendered !== null ? Math.max(0, cashTendered - totalFare) : null;
+
+      return {
+        route_code: state.activeRoute ? state.activeRoute.route_code : "500D",
+        boarding_stage: b,
+        destination_stage: d,
+        stages_traveled: stagesTraveled,
+        distance_km: distKm,
+        adult_count: effAdult,
+        adult_unit_fare: adultUnit,
+        child_count: childCount,
+        child_unit_fare: childUnit,
+        shakti_pass_count: effShakti,
+        shakti_eligible: shaktiOk,
+        total_fare: totalFare,
+        payment_method: payMethod,
+        cash_tendered: cashTendered,
+        change_due: changeDue
+      };
+    }
+
+    async function syncOfflineQueue() {
+      if (isAppOffline() || !state.offlineQueue.length) return;
+      const pending = [...state.offlineQueue];
+      let synced = 0;
+      for (const item of pending) {
+        try {
+          const res = await fetch("/api/tickets/issue", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            state.shift = data.shift;
+            state.recentTickets = data.recent_tickets;
+            synced += 1;
+          }
+        } catch {
+          break;
+        }
+      }
+      if (synced > 0) {
+        state.offlineQueue = state.offlineQueue.slice(synced);
+        localStorage.setItem("nammaticket_offline_queue", JSON.stringify(state.offlineQueue));
+        renderShiftStats();
+        renderTicketsLists();
+        updateOfflineBanner();
+        showToast(`Synced ${synced} offline ticket${synced > 1 ? "s" : ""} to Depot Ledger!`);
+      }
+    }
+
     async function recalcDraft() {
-      const res = await fetch("/api/tickets/resolve", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          boarding_stage_id: state.currentStageId,
-          destination_stage_id: state.draft.destination_stage_id,
-          adult_count: state.draft.adult_count,
-          child_count: state.draft.child_count,
-          shakti_pass_count: state.draft.shakti_pass_count,
-          payment_method: state.draft.payment_method,
-          cash_tendered: state.draft.cash_tendered
-        })
-      });
-      if (!res.ok) return;
-      state.draft.fare = await res.json();
-      renderPendingCard();
+      if (isAppOffline()) {
+        state.draft.fare = computeLocalFare(
+          state.currentStageId,
+          state.draft.destination_stage_id,
+          state.draft.adult_count,
+          state.draft.child_count,
+          state.draft.shakti_pass_count,
+          state.draft.payment_method,
+          state.draft.cash_tendered
+        );
+        renderPendingCard();
+        return;
+      }
+      try {
+        const res = await fetch("/api/tickets/resolve", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            boarding_stage_id: state.currentStageId,
+            destination_stage_id: state.draft.destination_stage_id,
+            adult_count: state.draft.adult_count,
+            child_count: state.draft.child_count,
+            shakti_pass_count: state.draft.shakti_pass_count,
+            payment_method: state.draft.payment_method,
+            cash_tendered: state.draft.cash_tendered
+          })
+        });
+        if (!res.ok) return;
+        state.draft.fare = await res.json();
+        renderPendingCard();
+      } catch {
+        state.draft.fare = computeLocalFare(
+          state.currentStageId,
+          state.draft.destination_stage_id,
+          state.draft.adult_count,
+          state.draft.child_count,
+          state.draft.shakti_pass_count,
+          state.draft.payment_method,
+          state.draft.cash_tendered
+        );
+        renderPendingCard();
+      }
     }
 
     function renderStageHeader() {
@@ -1586,20 +1728,64 @@
       btn.disabled = true;
       label.textContent = "PRINTING TICKET...";
 
+      const payload = {
+        boarding_stage_id: state.currentStageId,
+        destination_stage_id: state.draft.destination_stage_id,
+        adult_count: state.draft.adult_count,
+        child_count: state.draft.child_count,
+        shakti_pass_count: state.draft.shakti_pass_count,
+        payment_method: state.draft.payment_method,
+        cash_tendered: state.draft.cash_tendered,
+        confidence_pct: state.draft.confidence_pct
+      };
+
+      if (isAppOffline()) {
+        const f = state.draft.fare || computeLocalFare(
+          payload.boarding_stage_id, payload.destination_stage_id,
+          payload.adult_count, payload.child_count, payload.shakti_pass_count,
+          payload.payment_method, payload.cash_tendered
+        );
+        const localTicket = {
+          ticket_id: `#OFF-${String(state.offlineCounter++).padStart(3, "0")}`,
+          issued_at: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+          route_code: f.route_code,
+          boarding_name: f.boarding_stage.name,
+          destination_name: f.destination_stage.name,
+          stages_traveled: f.stages_traveled,
+          adult_count: f.adult_count,
+          child_count: f.child_count,
+          shakti_pass_count: f.shakti_pass_count,
+          total_fare: f.total_fare,
+          payment_method: f.payment_method,
+          cash_tendered: f.cash_tendered,
+          change_due: f.change_due,
+          voided: false,
+          confidence_pct: 100
+        };
+        state.offlineQueue.push(payload);
+        localStorage.setItem("nammaticket_offline_queue", JSON.stringify(state.offlineQueue));
+        state.recentTickets.unshift(localTicket);
+        if (state.shift) {
+          state.shift.tickets_issued += 1;
+          if (f.payment_method === "cash") state.shift.cash_collected += f.total_fare;
+          else state.shift.upi_collected += f.total_fare;
+          state.shift.shakti_passes += f.shakti_pass_count;
+        }
+        renderShiftStats();
+        renderTicketsLists();
+        updateOfflineBanner();
+        showThermalReceipt(localTicket);
+        showToast(`Issued ${localTicket.ticket_id} offline (queued for sync)`);
+        btn.disabled = false;
+        renderPendingCard();
+        return;
+      }
+
       try {
         const res = await fetch("/api/tickets/issue", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            boarding_stage_id: state.currentStageId,
-            destination_stage_id: state.draft.destination_stage_id,
-            adult_count: state.draft.adult_count,
-            child_count: state.draft.child_count,
-            shakti_pass_count: state.draft.shakti_pass_count,
-            payment_method: state.draft.payment_method,
-            cash_tendered: state.draft.cash_tendered,
-            confidence_pct: state.draft.confidence_pct
-          })
+          body: JSON.stringify(payload)
         });
         if (!res.ok) {
           showToast("Failed to issue ticket");
@@ -1726,7 +1912,14 @@
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+            channelCount: 1
+          }
+        });
         const mimeType = pickSupportedAudioMime();
         const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
         state.mediaStream = stream;
@@ -2333,7 +2526,14 @@
         $("toggleLiveWsBtn").className = "w-full h-12 rounded-xl bg-red-600 hover:bg-red-700 text-white font-headline text-[13px] font-bold uppercase flex items-center justify-center gap-2 shadow-sm";
         appendLiveLog("system", "WebSocket open — initializing 16kHz mic...");
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+            channelCount: 1
+          }
+        });
           const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
           const source = ctx.createMediaStreamSource(stream);
           const proc = ctx.createScriptProcessor(4096, 1, 1);
@@ -2466,6 +2666,27 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
+    $("toggleSimOfflineBtn").addEventListener("click", async () => {
+      state.simulatedOffline = !state.simulatedOffline;
+      updateOfflineBanner();
+      if (!state.simulatedOffline) {
+        await syncOfflineQueue();
+      } else {
+        showToast("Simulated Flyover 4G Drop — Offline Fare Engine active");
+      }
+    });
+    $("syncNowBtn").addEventListener("click", async () => {
+      state.simulatedOffline = false;
+      updateOfflineBanner();
+      await syncOfflineQueue();
+    });
+    window.addEventListener("offline", updateOfflineBanner);
+    window.addEventListener("online", () => {
+      updateOfflineBanner();
+      syncOfflineQueue();
+    });
+
+    updateOfflineBanner();
     loadRouteState();
   </script>
 </body>

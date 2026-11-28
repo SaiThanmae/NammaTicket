@@ -79,6 +79,7 @@ class DecisionGateResult(BaseModel):
     confidence_pct: int
     needs_disambiguation_prob: float
     needs_pass_check_prob: float
+    crosstalk_prob: float = 0.0
     requires_disambiguation_sheet: bool
     reason: str
 
@@ -224,6 +225,13 @@ async def _gate_with_decisions_api(
                     "that the conductor should visually verify before issuing?"
                 ),
             },
+            "has_crosstalk_or_noise": {
+                "type": "noul",
+                "instructions": (
+                    "Does this utterance show background bus cross-talk, overlapping speakers, "
+                    "self-correction, or conflicting destination stops/counts?"
+                ),
+            },
             "route_action": {
                 "type": "choice",
                 "instructions": "Select the safest workflow action for the bus conductor UI.",
@@ -239,23 +247,28 @@ async def _gate_with_decisions_api(
 
     ambig_ans = decision.answers["needs_disambiguation"]
     pass_ans = decision.answers["needs_pass_check"]
+    crosstalk_ans = decision.answers.get("has_crosstalk_or_noise")
     route_ans = decision.answers["route_action"]
 
     ambig_prob = float(getattr(ambig_ans, "noul", 0.0) or 0.0)
     pass_prob = float(getattr(pass_ans, "noul", 0.0) or 0.0)
+    crosstalk_prob = float(getattr(crosstalk_ans, "noul", 0.0) or 0.0) if crosstalk_ans else 0.0
     route_choice = str(getattr(route_ans, "choice", "ready_to_issue") or "ready_to_issue")
     route_conf = float(getattr(route_ans, "confidence", 0.85) or 0.85)
 
     requires_sheet = (
         route_choice in ("clarify_stop", "other")
         or ambig_prob >= 0.55
+        or crosstalk_prob >= 0.55
         or route_conf < threshold
     )
 
-    if requires_sheet:
+    if crosstalk_prob >= 0.55:
+        reason = "Background cross-talk or conflicting stops detected — verify before issuing."
+    elif requires_sheet:
         reason = "Ambiguous stop or low confidence — verify destination before issuing."
     elif route_choice == "verify_pass" or pass_prob >= 0.65:
-        reason = "Stop clear — verify Shakti/concession ID, then tap Issue Ticket."
+        reason = "Stop clear — verify Shakti/concession visually, then tap Issue Ticket."
     else:
         reason = "High calibrated confidence — ready for 1-tap conductor confirmation."
 
@@ -266,6 +279,7 @@ async def _gate_with_decisions_api(
         confidence_pct=max(1, min(99, int(round(route_conf * 100)))),
         needs_disambiguation_prob=round(ambig_prob, 3),
         needs_pass_check_prob=round(pass_prob, 3),
+        crosstalk_prob=round(crosstalk_prob, 3),
         requires_disambiguation_sheet=requires_sheet,
         reason=reason,
     )
