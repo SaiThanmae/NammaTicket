@@ -18,6 +18,7 @@ import json
 import time
 from typing import Any, Literal
 
+from google.genai import types
 from pydantic import BaseModel, Field
 
 from app.core.config import get_settings
@@ -345,7 +346,7 @@ async def run_conductor_agent(
     """Run the Gemini 4 Neon multi-turn tool-calling loop for conductor & passenger ops."""
     settings = get_settings()
     secret_tuple = (settings.gemini_api_key,) if settings.gemini_api_key else ()
-    model_id = MODEL_IDS["fast_workhorse"]
+    model_id = MODEL_IDS["text_fast_lite"]
     boarding = get_stage(boarding_stage_id)
 
     log_function_call(
@@ -366,78 +367,87 @@ async def run_conductor_agent(
         "Keep your final reply concise (1–2 crisp sentences) so it can be spoken aloud to a busy conductor."
     )
 
+    tool_declarations = [
+        types.FunctionDeclaration(
+            name=t["name"],
+            description=t["description"],
+            parameters_json_schema=t["parameters"],
+        )
+        for t in CONDUCTOR_TOOLS
+    ]
+    gen_config = types.GenerateContentConfig(
+        system_instruction=system_instruction,
+        tools=[types.Tool(function_declarations=tool_declarations)],
+    )
+
     client = get_genai_client()
-    current_input: Any = query
-    previous_id: str | None = None
+    contents: list[Any] = [types.Content(role="user", parts=[types.Part.from_text(text=query)])]
     tool_trace: list[AgentToolTrace] = []
     new_stage_id: str | None = None
     split_plan: SplitTicketPlan | None = None
-    interaction = None
+    response = None
 
     for _ in range(MAX_AGENT_TOOL_TURNS):
-        interaction = await asyncio.wait_for(
-            client.aio.interactions.create(
+        response = await asyncio.wait_for(
+            client.aio.models.generate_content(
                 model=model_id,
-                input=current_input,
-                system_instruction=system_instruction,
-                generation_config={"thinking_level": "low"},
-                tools=CONDUCTOR_TOOLS,
-                previous_interaction_id=previous_id,
-                timeout=12.0,
+                contents=contents,
+                config=gen_config,
             ),
-            timeout=15.0,
+            timeout=12.0,
         )
 
-        function_results: list[dict[str, Any]] = []
-        for step in getattr(interaction, "steps", None) or []:
-            if getattr(step, "type", None) == "function_call":
-                fn_name = str(getattr(step, "name", ""))
-                fn_args = dict(getattr(step, "arguments", None) or {})
-                call_id = str(getattr(step, "id", ""))
-
-                t0 = time.perf_counter()
-                result_data, summary, updated_stage, plan = _execute_tool(
-                    name=fn_name,
-                    arguments=fn_args,
-                    boarding_stage_id=boarding_stage_id,
-                )
-                elapsed_ms = max(1, int((time.perf_counter() - t0) * 1000))
-
-                if updated_stage:
-                    new_stage_id = updated_stage
-                    boarding_stage_id = updated_stage
-                if plan:
-                    split_plan = plan
-
-                tool_trace.append(
-                    AgentToolTrace(
-                        tool_name=fn_name,
-                        arguments=fn_args,
-                        result_summary=summary,
-                        duration_ms=elapsed_ms,
-                    )
-                )
-                function_results.append(
-                    {
-                        "type": "function_result",
-                        "name": fn_name,
-                        "call_id": call_id,
-                        "result": [{"type": "text", "text": json.dumps(result_data)}],
-                    }
-                )
-
-        if not function_results:
+        fn_calls = list(getattr(response, "function_calls", None) or [])
+        if not fn_calls:
             break
 
-        current_input = function_results
-        previous_id = interaction.id
+        # Append model turn containing function calls
+        candidates = getattr(response, "candidates", None) or []
+        if candidates and getattr(candidates[0], "content", None):
+            contents.append(candidates[0].content)
 
-    reply_text = (getattr(interaction, "output_text", None) or "").strip()
+        response_parts: list[types.Part] = []
+        for fc in fn_calls:
+            fn_name = str(getattr(fc, "name", ""))
+            fn_args = dict(getattr(fc, "args", None) or {})
+
+            t0 = time.perf_counter()
+            result_data, summary, updated_stage, plan = _execute_tool(
+                name=fn_name,
+                arguments=fn_args,
+                boarding_stage_id=boarding_stage_id,
+            )
+            elapsed_ms = max(1, int((time.perf_counter() - t0) * 1000))
+
+            if updated_stage:
+                new_stage_id = updated_stage
+                boarding_stage_id = updated_stage
+            if plan:
+                split_plan = plan
+
+            tool_trace.append(
+                AgentToolTrace(
+                    tool_name=fn_name,
+                    arguments=fn_args,
+                    result_summary=summary,
+                    duration_ms=elapsed_ms,
+                )
+            )
+            response_parts.append(
+                types.Part.from_function_response(
+                    name=fn_name,
+                    response={"result": result_data},
+                )
+            )
+
+        contents.append(types.Content(role="user", parts=response_parts))
+
+    reply_text = (getattr(response, "text", None) or "").strip()
     if not reply_text:
         reply_text = "Action completed. Check the tool trace above."
 
     log_genai_call(
-        operation="interactions.create.conductor_agent",
+        operation="models.generate_content.conductor_agent",
         model=model_id,
         params={"query": query, "tools_called": [t.tool_name for t in tool_trace]},
         output={"reply_text": reply_text},

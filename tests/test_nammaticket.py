@@ -188,13 +188,10 @@ class NammaTicketTestSuite(unittest.IsolatedAsyncioTestCase):
     async def test_conductor_agent_split_group_order(self) -> None:
         """gemini-4-neon tool loop executes calculate_group_split_fare accurately."""
         turn1 = SimpleNamespace(
-            id="inter_1",
-            steps=[
+            function_calls=[
                 SimpleNamespace(
-                    type="function_call",
-                    id="call_1",
                     name="calculate_group_split_fare",
-                    arguments={
+                    args={
                         "legs": [
                             {"destination_stage_id": "bellandur", "adult_count": 3},
                             {"destination_stage_id": "kr_puram", "adult_count": 2},
@@ -204,15 +201,16 @@ class NammaTicketTestSuite(unittest.IsolatedAsyncioTestCase):
                     },
                 )
             ],
-            output_text="",
+            candidates=[],
+            text="",
         )
         turn2 = SimpleNamespace(
-            id="inter_2",
-            steps=[],
-            output_text="Total ₹105, return ₹395 from ₹500.",
+            function_calls=[],
+            candidates=[],
+            text="Total ₹105, return ₹395 from ₹500.",
         )
         mock_v1 = MagicMock()
-        mock_v1.aio.interactions.create = AsyncMock(side_effect=[turn1, turn2])
+        mock_v1.aio.models.generate_content = AsyncMock(side_effect=[turn1, turn2])
         with patch("app.services.conductor_agent_service.get_genai_client", return_value=mock_v1):
             res = await conductor_agent_assist(
                 AgentAssistRequest(
